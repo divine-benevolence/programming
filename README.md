@@ -13,9 +13,9 @@ You write Python every day — training loops, data pipelines, services. You can
 
 The two load-bearing parts are **metaprogramming** (Part III) and **dynamic programming** (Part IV). Everything in Part I exists to make Part III precise; everything in Part IV is presented through one recipe so that new problems look like old ones.
 
-Sibling volumes own adjacent ground — this book links to them rather than repeating them: [Software Engineering for ML](https://karam-nus.github.io/software/) (tooling, testing, process), [Design Patterns](https://karam-nus.github.io/design-patterns/) (architecture), [ML Coding 101](https://karam-nus.github.io/code/) (library APIs), and [Vectorization](https://github.com/karam-nus/vectorization) (array programming).
+Sibling volumes own adjacent ground — this book links to them rather than repeating them: [Software Engineering for ML](https://divine-benevolence.github.io/software/) (tooling, testing, process), [Design Patterns](https://divine-benevolence.github.io/design-patterns/) (architecture), [ML Coding 101](https://divine-benevolence.github.io/code/) (library APIs), and [Vectorization](https://github.com/divine-benevolence/vectorization) (array programming).
 
-The authoring standard is checked in at [PROMPT.md](./PROMPT.md). Every timing comes from a script in [`bench/`](./bench/RESULTS.md); every snippet is executed by [`tools/check_snippets.py`](https://github.com/karam-nus/programming/blob/main/tools/check_snippets.py).
+The authoring standard is checked in at [PROMPT.md](./PROMPT.md). Every timing comes from a script in [`bench/`](./bench/RESULTS.md); every snippet is executed by [`tools/check_snippets.py`](https://github.com/divine-benevolence/programming/blob/main/tools/check_snippets.py).
 
 ## 📋 Table of Contents
 
@@ -138,4 +138,4 @@ bundle install && bundle exec jekyll serve
 
 ---
 
-*Part of the [karam-nus knowledge base](https://karam-nus.github.io/). MIT licensed.*
+*Part of the [divine-benevolence knowledge base](https://divine-benevolence.github.io/). MIT licensed.*

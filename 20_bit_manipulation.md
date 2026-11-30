@@ -216,7 +216,7 @@ for x in (1.0, -2.5, 0.1, 2.0**-1074, math.inf):
 inf      sign=0 exp_field=2047  frac=0x0000000000000
 ```
 
-Readings: a normal number's power of two is `exp_field − 1023` (so 1.0 is $1.0 \times 2^0$ and −2.5 is $-1.25 \times 2^1$); `0.1` has a repeating binary fraction (`0x999999999999a`, rounded up at the end), which is why `0.1 + 0.2 != 0.3`; `5e-324` (= $2^{-1074}$) is the smallest **subnormal** (exponent field 0, no implicit 1, value $0.\text{fraction} \times 2^{-1022}$); infinity is the all-ones exponent with zero fraction (NaN has a non-zero fraction). Neighbouring floats are adjacent integers in this encoding: `math.nextafter` (3.9+) and `math.ulp` expose the spacing directly. The same field anatomy, with fewer bits, defines BF16 (8 exponent, 7 fraction) and FP8 (E4M3/E5M2) — covered in the [Quantization](https://karam-nus.github.io/quantization/) volume.
+Readings: a normal number's power of two is `exp_field − 1023` (so 1.0 is $1.0 \times 2^0$ and −2.5 is $-1.25 \times 2^1$); `0.1` has a repeating binary fraction (`0x999999999999a`, rounded up at the end), which is why `0.1 + 0.2 != 0.3`; `5e-324` (= $2^{-1074}$) is the smallest **subnormal** (exponent field 0, no implicit 1, value $0.\text{fraction} \times 2^{-1022}$); infinity is the all-ones exponent with zero fraction (NaN has a non-zero fraction). Neighbouring floats are adjacent integers in this encoding: `math.nextafter` (3.9+) and `math.ulp` expose the spacing directly. The same field anatomy, with fewer bits, defines BF16 (8 exponent, 7 fraction) and FP8 (E4M3/E5M2) — covered in the [Quantization](https://divine-benevolence.github.io/quantization/) volume.
 
 ---
 
