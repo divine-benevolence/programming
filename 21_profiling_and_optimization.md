@@ -117,7 +117,7 @@ A sampling profiler interrupts the program at a fixed rate and records the curre
 | **`profiling.sampling`** (3.15+, PEP 799) | yes | — | yes | stdlib-only environments on 3.15 |
 | **Scalene** | no | separates Python vs native vs GPU time | yes | "is my time in Python or in C?" plus memory |
 | **`line_profiler`** (`@profile` + `kernprof`) | no | no | yes, deterministic | one known-hot function, line by line |
-| **PyTorch profiler / Nsight Systems** | — | CUDA kernels | op-level | GPU workloads ([NVIDIA](https://karam-nus.github.io/nvidia/) volume) |
+| **PyTorch profiler / Nsight Systems** | — | CUDA kernels | op-level | GPU workloads ([NVIDIA](https://divine-benevolence.github.io/nvidia/) volume) |
 
 ```bash
 py-spy record -o profile.svg --pid 12345          # flame graph of a live process

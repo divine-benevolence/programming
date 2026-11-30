@@ -106,7 +106,7 @@ The full reading list behind the book, grouped by theme, with a one-line note on
 3. Kleinberg–Tardos ch. 4 and 6 (greedy and DP) alongside Chapters 15–17; do the Appendix C problems without looking at the code.
 4. CLRS ch. 3, 16 (amortized analysis) and 20–23 (graphs) for depth on Chapters 13 and 18.
 5. The `Objects/dictobject.c` header comment and `Objects/listsort.txt` — short, and they explain Chapter 19 better than any book.
-6. *High Performance Python* with Chapters 21–22, then the [Vectorization](https://github.com/karam-nus/vectorization) volume.
+6. *High Performance Python* with Chapters 21–22, then the [Vectorization](https://github.com/divine-benevolence/vectorization) volume.
 
 ---
 

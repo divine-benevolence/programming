@@ -16,15 +16,15 @@ title: "Authoring Prompt — How This Book Is Written"
 ## 0. What this book is, and what it is not
 
 This is the **programming** volume of a family of knowledge bases published under
-`karam-nus.github.io`. Its sibling volumes already own several adjacent topics, and this book
+`divine-benevolence.github.io`. Its sibling volumes already own several adjacent topics, and this book
 must not duplicate them — it links to them instead:
 
 | Sibling | Owns | This book's relationship |
 |---------|------|--------------------------|
-| [`software`](https://karam-nus.github.io/software/) | SDLC, git, testing, CI, packaging, logging, containers | Never re-teach tooling or process |
-| [`design-patterns`](https://karam-nus.github.io/design-patterns/) | GoF patterns, SOLID, ML/MLOps/agent architecture | Patterns are *applications* of the mechanisms taught here; link, don't repeat |
-| [`code`](https://karam-nus.github.io/code/) | Package-by-package API references (NumPy, OpenCV, …) | No library API tours |
-| [`vectorization`](https://github.com/karam-nus/vectorization) | SIMD, NumPy vectorization, array programming | Chapter 22 hands off to it |
+| [`software`](https://divine-benevolence.github.io/software/) | SDLC, git, testing, CI, packaging, logging, containers | Never re-teach tooling or process |
+| [`design-patterns`](https://divine-benevolence.github.io/design-patterns/) | GoF patterns, SOLID, ML/MLOps/agent architecture | Patterns are *applications* of the mechanisms taught here; link, don't repeat |
+| [`code`](https://divine-benevolence.github.io/code/) | Package-by-package API references (NumPy, OpenCV, …) | No library API tours |
+| [`vectorization`](https://github.com/divine-benevolence/vectorization) | SIMD, NumPy vectorization, array programming | Chapter 22 hands off to it |
 
 What this book **does** own: the **mechanisms** of programming (how a Python program actually
 executes, how objects, names, scopes, frames and attribute lookup work), the **paradigms**
