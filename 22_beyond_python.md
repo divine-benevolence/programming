@@ -10,7 +10,7 @@ title: "Chapter 22 — Beyond Python"
 
 ## Overview
 
-When a profiled, algorithmically sound hot loop is still too slow ([Chapter 21](./21_profiling_and_optimization.md)), the remaining move is to run it as compiled code. There are many routes — calling an existing C library (`ctypes`, `cffi`), writing an extension (C API, Cython, pybind11/nanobind, PyO3), compiling Python itself (Numba, mypyc), or expressing the work as array operations — and one rule that decides which pays off: **the boundary has a per-call cost and nearly no per-element cost**. This chapter measures that rule, surveys each route with what it costs to adopt, and shows the zero-copy buffer protocol that lets data cross without copying. Array programming as a discipline belongs to the [Vectorization](https://github.com/karam-nus/vectorization) volume; this chapter is the bridge to it.
+When a profiled, algorithmically sound hot loop is still too slow ([Chapter 21](./21_profiling_and_optimization.md)), the remaining move is to run it as compiled code. There are many routes — calling an existing C library (`ctypes`, `cffi`), writing an extension (C API, Cython, pybind11/nanobind, PyO3), compiling Python itself (Numba, mypyc), or expressing the work as array operations — and one rule that decides which pays off: **the boundary has a per-call cost and nearly no per-element cost**. This chapter measures that rule, surveys each route with what it costs to adopt, and shows the zero-copy buffer protocol that lets data cross without copying. Array programming as a discipline belongs to the [Vectorization](https://github.com/divine-benevolence/vectorization) volume; this chapter is the bridge to it.
 
 <div class="diagram">
 <div class="diagram-title">Routes out of the interpreter</div>
@@ -185,7 +185,7 @@ print(edit_distance_nb(np.array([1, 2, 3]), np.array([1, 3, 4])))
 2
 ```
 
-`torch.compile` ([Chapter 12](./12_introspection_ast_and_codegen.md)) is the analogous route for tensor programs: it captures the graph from bytecode and generates fused kernels (Triton on GPU, C++/OpenMP on CPU). The [Vectorization](https://github.com/karam-nus/vectorization) volume covers when to express work as array operations versus compiled loops.
+`torch.compile` ([Chapter 12](./12_introspection_ast_and_codegen.md)) is the analogous route for tensor programs: it captures the graph from bytecode and generates fused kernels (Triton on GPU, C++/OpenMP on CPU). The [Vectorization](https://github.com/divine-benevolence/vectorization) volume covers when to express work as array operations versus compiled loops.
 
 ---
 

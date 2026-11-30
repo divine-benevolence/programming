@@ -1,7 +1,7 @@
 title: "Programming — The Complete Guide"
 description: "From Bytecode to Dynamic Programming: how Python really executes, how to write code that writes code, and the algorithmic techniques that recur in real work."
 baseurl: "/programming"
-url: "https://karam-nus.github.io"
+url: "https://divine-benevolence.github.io"
 
 markdown: kramdown
 highlighter: rouge

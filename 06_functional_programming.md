@@ -374,7 +374,7 @@ print(grad_fn(w, x, y))
 [-2. -2. -2.]
 ```
 
-PyTorch's `torch.func` (`grad`, `vmap`, `functional_call`) brings the same model to PyTorch, and requires the same discipline. The [JAX Essentials](https://github.com/karam-nus/jax-essentials) volume covers this in depth.
+PyTorch's `torch.func` (`grad`, `vmap`, `functional_call`) brings the same model to PyTorch, and requires the same discipline. The [JAX Essentials](https://github.com/divine-benevolence/jax-essentials) volume covers this in depth.
 
 ---
 

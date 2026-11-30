@@ -37,7 +37,7 @@ The `PyListObject` (`Include/cpython/listobject.h`) holds `ob_item`, a pointer t
 | `xs[a:b]` | $\Theta(b - a)$ | copies pointers (and increments refcounts) |
 | `xs.sort()` | $\Theta(n \log n)$; $\Theta(n)$ on sorted/reversed runs | Timsort |
 
-Because the array holds *pointers*, a list of floats is an array of addresses of separately allocated 24-byte float objects scattered on the heap — cache-hostile compared with NumPy's contiguous `float64` buffer. That layout difference, more than interpretation overhead alone, is why vectorised array code is 10–100× faster ([Chapter 22](./22_beyond_python.md), and the [Vectorization](https://github.com/karam-nus/vectorization) volume).
+Because the array holds *pointers*, a list of floats is an array of addresses of separately allocated 24-byte float objects scattered on the heap — cache-hostile compared with NumPy's contiguous `float64` buffer. That layout difference, more than interpretation overhead alone, is why vectorised array code is 10–100× faster ([Chapter 22](./22_beyond_python.md), and the [Vectorization](https://github.com/divine-benevolence/vectorization) volume).
 
 ### Timsort
 

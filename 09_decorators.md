@@ -105,7 +105,7 @@ print(sorted(REGISTRY), REGISTRY["relu"](-2.0))
 ['identity', 'relu'] 0.0
 ```
 
-Registration decorators are how plugin systems, CLI frameworks (`@app.command()`), routing (`@app.get("/")`), and model zoos (`@register_model`) work. The registry pattern in [Design Patterns ch. 6](https://karam-nus.github.io/design-patterns/06_registry) is this mechanism.
+Registration decorators are how plugin systems, CLI frameworks (`@app.command()`), routing (`@app.get("/")`), and model zoos (`@register_model`) work. The registry pattern in [Design Patterns ch. 6](https://divine-benevolence.github.io/design-patterns/06_registry) is this mechanism.
 
 ---
 
