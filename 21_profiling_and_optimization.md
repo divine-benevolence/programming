@@ -1,10 +1,15 @@
 ---
-title: "Chapter 21 — Profiling & Optimization"
+title: "Measure, then change"
+tease: "your guess is probably wrong"
+dek: "Find out where the time goes before you change anything. Then change one thing, and measure again."
+ch: "9"
+quiz:
+  - { q: "One part takes 5% of the time. You make it a hundred times as fast. What do you gain?", a: "About 5%. Look for the part that takes most." }
+  - { q: "Why take the best of several runs and not the average?", a: "Other programs can only make a run slower. The fastest one was disturbed the least." }
+  - { q: "What does this print?", c: "xs = list(range(5))\nprint(sum(x * x for x in xs), sum([x * x for x in xs]))", o: "30 30", a: "The same sum. The first makes one number at a time, the second a whole list before it adds. For small data the list is often a little faster." }
+ten: "You are always late for school. You could run faster. But first take a watch: getting dressed four minutes, breakfast ten, looking for the other shoe eleven. Now you know that running is not the answer. Programs are the same. Nearly everybody guesses wrong where the time goes."
+try: "Guess how long you take for each part of your morning. Then measure it. Which guess was the furthest off?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 21 — Profiling & Optimization
 
 > *"The first rule of optimization is: measure. The second rule is: measure the thing you changed."*
 
@@ -24,8 +29,6 @@ Programmers are reliably wrong about where time goes. This chapter is the discip
   <div class="cycle-step orange">Re-measure<br><small>and check correctness</small></div>
 </div>
 </div>
-
----
 
 ## Microbenchmarks with `timeit`
 
@@ -56,8 +59,6 @@ From the command line: `python -m timeit -s "xs = list(range(1000))" "sum(xs)"`.
 10000000 loops, best of 5: <span class="t-hl">23.1 nsec</span> per loop</pre></div>
 
 The command-line form picks the loop count automatically and reports the best of five — here a 2,400× gap between a list scan and a set probe at $n = 10{,}000$.
-
----
 
 ## Deterministic Profiling: `cProfile`
 
@@ -101,11 +102,11 @@ print(max((t for t in top if t[0] in ("parse", "featurize")), key=lambda t: t[1]
 featurize
 ```
 
-<div class="fig"><img src="assets/images/flame_pipeline.svg" alt="Icicle graph of the pipeline: featurize takes most of the width, parse and its split calls the rest"><div class="figcap">An icicle (inverted flame) graph of the same pipeline, from a deterministic stack profile in <code>tools/make_figures.py</code>. Width is time; each row is one level deeper in the call stack. Sampling profilers such as py-spy draw the same picture from a live process.</div></div>
+<div class="fig"><div role="img" aria-label="Icicle graph of the pipeline: featurize takes most of the width, parse and its split calls the rest">{% include figs/flame_pipeline.svg %}</div><div class="figcap">An icicle (inverted flame) graph of the same pipeline, from a deterministic stack profile in <code>tools/make_figures.py</code>. Width is time; each row is one level deeper in the call stack. Sampling profilers such as py-spy draw the same picture from a live process.</div></div>
 
 The profile points at `featurize`, and the cause is visible in its body: membership testing on a growing list, $\Theta(V)$ per token. In practice, run `python -m cProfile -o out.prof script.py` and explore `out.prof` with `pstats` (`sort_stats("cumulative").print_stats(15)`) or a viewer such as `snakeviz`. Read **cumulative** time to find the expensive subtree and **tottime** (time in the function itself, excluding callees) to find the hot leaf.
 
----
+<div class="lab" data-lab="faster"></div>
 
 ## Sampling Profilers
 
@@ -128,8 +129,6 @@ py-spy dump --pid 12345                           # where is every thread right 
 ```
 
 PEP 799 (3.15) reorganised the stdlib's profilers into a `profiling` package — `profiling.tracing` for the deterministic profiler (what `cProfile` provides) and `profiling.sampling` for a built-in statistical profiler that can attach to a running process. `cProfile` remains available as an alias.
-
----
 
 ## Memory Profiling: `tracemalloc`
 
@@ -163,8 +162,6 @@ True True
 
 The largest diff entry points at the dict comprehension's line, with ~1.6 MB across ≥2000 new blocks. Snapshot diffs taken between iterations of a training loop are the standard way to find a Python-side leak — usually a list that accumulates loss tensors (keeping their graphs alive) or an unbounded cache ([Chapter 19](./19_data_structure_internals.md)).
 
----
-
 ## The Optimization Ladder, Measured
 
 From `bench/optimization_ladder.py` (CPython 3.13.18, Xeon @ 2.1 GHz, median of 5):
@@ -176,7 +173,7 @@ From `bench/optimization_ladder.py` (CPython 3.13.18, Xeon @ 2.1 GHz, median of 
 | **3. Micro: cache a global in a local** | `math.sqrt` looked up each iteration | `sqrt=math.sqrt` default arg | 3.04 → 2.49 | 1.2× | rarely — after the above, in a measured hot loop |
 | **Folk rule: avoid `s += piece`** | `s += str(i)` | `"".join(map(str, …))` | 6.42 → 6.82 | **none** | use `join` for clarity and portability, not speed, on CPython |
 
-<div class="fig"><img src="assets/images/optimization_ladder.svg" alt="Three bar charts: dedup with a list 61 ms vs dict 0.20 ms; string building 6.4 vs 6.8 ms; sqrt loop 3.04, 2.49 and 1.91 ms"><div class="figcap">Generated from <code>bench/optimization_ladder.py</code>. Note the different y-axis scales.</div></div>
+<div class="fig"><div role="img" aria-label="Three bar charts: dedup with a list 61 ms vs dict 0.20 ms; string building 6.4 vs 6.8 ms; sqrt loop 3.04, 2.49 and 1.91 ms">{% include figs/optimization_ladder.svg %}</div><div class="figcap">Generated from <code>bench/optimization_ladder.py</code>. Note the different y-axis scales.</div></div>
 
 The ordering is the lesson. The data-structure change is worth more than every micro-optimisation in this chapter combined, and it is the change a profile points at directly. The `s +=` result reflects a CPython-specific optimisation: when the left operand's refcount is 1, `BINARY_OP` resizes the string in place instead of copying. It is not guaranteed by the language — PyPy and other implementations may be quadratic — and it breaks as soon as another reference to `s` exists, so `"".join` remains the correct idiom; but "`+=` is slow" is no longer true on CPython as a measured fact.
 
@@ -186,8 +183,6 @@ The remaining rungs, in order:
 5. **Batching** — amortise per-call overhead: one `executemany` instead of $n$ `execute`s, one tensor op on a batch instead of a Python loop over samples, one HTTP request with 100 items. Per-call costs in Python (~20 ns, [Chapter 13](./13_complexity_and_cost_models.md)) and per-kernel-launch costs on a GPU (microseconds) make batching the most important rung for ML code.
 6. **Concurrency** — only once the single-threaded program is efficient, and only of the kind that matches the bottleneck ([Chapter 8](./08_concurrency_and_parallelism.md)).
 7. **Leaving Python** — vectorise with NumPy/PyTorch, or compile the hot kernel ([Chapter 22](./22_beyond_python.md)).
-
----
 
 ## Idioms With Real Effects
 
@@ -204,8 +199,6 @@ The remaining rungs, in order:
 
 The last two rows are where ML code most often loses orders of magnitude: per-element Python work on data that lives in an array library.
 
----
-
 ## Key Takeaways
 
 - Measure before and after every change: `timeit` with repeats and stated conditions for small operations, `cProfile` for "which function", sampling profilers for live processes.
@@ -219,15 +212,11 @@ The last two rows are where ML code most often loses orders of magnitude: per-el
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| `timeit`, `cProfile`/`pstats`, `tracemalloc` docs | Python docs | docs.python.org/3/library/profile.html | APIs and measurement caveats |
-| PEP 454 — tracemalloc | Stinner, 2013 | peps.python.org/pep-0454 | Allocation tracing design |
-| PEP 799 — A dedicated profiling package | Galindo Salgado, 2025 | peps.python.org/pep-0799 | `profiling.tracing` / `profiling.sampling` (3.15) |
-| What's New in Python 3.15 | Python docs, 2026 | docs.python.org/3.15/whatsnew/3.15.html | Profiling package availability |
-| py-spy | Frederickson | github.com/benfred/py-spy | Sampling a live process, native frames |
-| "Scalene: Scripting-Language Aware Profiling" | Berger, Stern, Altmayer Pizzorno, OSDI 2023 | usenix.org/conference/osdi23 | Separating Python, native and GPU time |
-| `Objects/unicodeobject.c` / `Python/bytecodes.c` (in-place `+=` for unique strings) | CPython | github.com/python/cpython | Why `s +=` is not quadratic on CPython |
+| `timeit`, `cProfile`/`pstats`, `tracemalloc` docs | Python docs | [docs.python.org/3/library/profile.html](https://docs.python.org/3/library/profile.html) | APIs and measurement caveats |
+| PEP 454 — tracemalloc | Stinner, 2013 | [peps.python.org/pep-0454](https://peps.python.org/pep-0454) | Allocation tracing design |
+| PEP 799 — A dedicated profiling package | Galindo Salgado, 2025 | [peps.python.org/pep-0799](https://peps.python.org/pep-0799) | `profiling.tracing` / `profiling.sampling` (3.15) |
+| What's New in Python 3.15 | Python docs, 2026 | [docs.python.org/3.15/whatsnew/3.15.html](https://docs.python.org/3.15/whatsnew/3.15.html) | Profiling package availability |
+| py-spy | Frederickson | [github.com/benfred/py-spy](https://github.com/benfred/py-spy) | Sampling a live process, native frames |
+| "Scalene: Scripting-Language Aware Profiling" | Berger, Stern, Altmayer Pizzorno, OSDI 2023 | [usenix.org/conference/osdi23](https://usenix.org/conference/osdi23) | Separating Python, native and GPU time |
+| `Objects/unicodeobject.c` / `Python/bytecodes.c` (in-place `+=` for unique strings) | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Why `s +=` is not quadratic on CPython |
 | `bench/optimization_ladder.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | Every speedup in the ladder table |
-
----
-
-**Next:** [Chapter 22 — Beyond Python](./22_beyond_python.md) — the top rung: moving the hot loop into compiled code.

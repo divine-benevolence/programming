@@ -26,11 +26,11 @@
       stages.forEach(function (st, i) {
         var x = 10 + i * bw, g = P.S('g', { style: 'cursor:pointer' }, sv);
         g.addEventListener('click', function () { cur = i; draw(); });
-        P.box(g, x + 4, 8, bw - 8, 40, { fill: i === cur ? '#10241b' : C.fill, stroke: i <= cur ? st.c : C.line, sw: i === cur ? 2.6 : 1.4 });
+        P.box(g, x + 4, 8, bw - 8, 40, { fill: i === cur ? 'color-mix(in oklab,var(--c3) 20%,var(--surface))' : C.fill, stroke: i <= cur ? st.c : C.line, sw: i === cur ? 2.6 : 1.4 });
         P.text(g, x + bw / 2, 28, (i + 1) + '. ' + st.k, { anchor: 'middle', fill: i <= cur ? st.c : C.ink3, weight: 700 });
         if (i < stages.length - 1) P.arrow(sv, x + bw - 4, 28, x + bw + 4, 28, i < cur ? C.acc : C.line);
       });
-      P.box(sv, 10, 62, W - 20, H - 70, { fill: '#0b0f14', stroke: s.c, sw: 1.6 });
+      P.box(sv, 10, 62, W - 20, H - 70, { fill: 'var(--sunk)', stroke: s.c, sw: 1.6 });
       P.text(sv, 26, 84, s.t, { fill: s.c, weight: 700, size: 15 });
       if (s.tree) {
         var nodes = [
@@ -113,7 +113,7 @@
       P.text(sv, 16, 20, 'SOURCE', { cls: 'ts', weight: 700 });
       var curLine = lineOf[code[st.ip][0]];
       src.forEach(function (l, i) {
-        if (i === curLine) P.box(sv, 10, 34 + i * 22, 300, 22, { fill: '#10241b', stroke: C.acc, rx: 4 });
+        if (i === curLine) P.box(sv, 10, 34 + i * 22, 300, 22, { fill: 'color-mix(in oklab,var(--c3) 20%,var(--surface))', stroke: C.acc, rx: 4 });
         P.text(sv, 18, 45 + i * 22, l, { cls: 'tm', fill: i === curLine ? C.ink : C.ink3 });
       });
       // locals
@@ -128,7 +128,7 @@
       P.S('path', { d: 'M335 60 L335 330 L465 330 L465 60', stroke: C.line, 'stroke-width': 2, fill: 'none' }, sv);
       st.stack.forEach(function (v, i) {
         var y = 300 - i * 36;
-        P.box(sv, 341, y, 118, 30, { fill: '#1d2b3a', stroke: C.blue });
+        P.box(sv, 341, y, 118, 30, { fill: 'color-mix(in oklab,var(--c1) 15%,var(--surface))', stroke: C.blue });
         P.text(sv, 400, y + 15, v.s, { cls: 'tm', anchor: 'middle' });
       });
       if (!st.stack.length) P.text(sv, 400, 315, 'empty', { cls: 'ts', anchor: 'middle' });
@@ -136,10 +136,10 @@
       P.text(sv, 490, 20, 'BYTECODE  (dis)', { cls: 'ts', weight: 700 });
       code.forEach(function (c, i) {
         var y = 32 + i * 21.5, here = i === st.ip && !st.done;
-        if (here) P.box(sv, 484, y - 1, 290, 21, { fill: '#10241b', stroke: C.acc, rx: 4 });
+        if (here) P.box(sv, 484, y - 1, 290, 21, { fill: 'color-mix(in oklab,var(--c3) 20%,var(--surface))', stroke: C.acc, rx: 4 });
         var skipped = (c[0] === 34 || c[0] === 36);
         P.text(sv, 492, y + 10, String(c[0]).padStart(2, ' '), { cls: 'tms' });
-        P.text(sv, 516, y + 10, c[1], { cls: 'tm', fill: here ? C.acc : (skipped ? '#6e7681' : C.ink), size: 12 });
+        P.text(sv, 516, y + 10, c[1], { cls: 'tm', fill: here ? C.acc : (skipped ? 'var(--ink-3)' : C.ink), size: 12 });
         P.text(sv, 774, y + 10, c[2], { cls: 'tms', anchor: 'end', size: 11 });
       });
       P.text(sv, 10, 395, 'instructions executed: ' + st.n + (st.done ? '   →   returned ' + st.ret : ''), { cls: 'tm', fill: st.done ? C.acc : C.ink2 });
@@ -189,7 +189,7 @@
       var steps = scenarios[sel.value], s = steps[k], names = s[1], objs = s[2];
       P.clear(sv);
       P.text(sv, 16, 18, 'CODE', { cls: 'ts', weight: 700 });
-      steps.forEach(function (st, i) { P.text(sv, 16, 40 + i * 22, (i === k ? '▶ ' : '  ') + st[0], { cls: 'tm', fill: i === k ? C.acc : (i < k ? C.ink2 : '#6e7681'), size: 12.5 }); });
+      steps.forEach(function (st, i) { P.text(sv, 16, 40 + i * 22, (i === k ? '▶ ' : '  ') + st[0], { cls: 'tm', fill: i === k ? C.acc : (i < k ? C.ink2 : 'var(--ink-3)'), size: 12.5 }); });
       var y0 = 40 + steps.length * 22 + 18;
       P.text(sv, 16, y0, 'NAMES (frame)', { cls: 'ts', weight: 700 });
       P.text(sv, 330, 18, 'OBJECTS (heap)', { cls: 'ts', weight: 700 });
@@ -202,15 +202,15 @@
       Object.keys(objs).forEach(function (id) {
         var o = norm(objs[id]), w = o.fn ? 230 : Math.max(120, 30 + (o.list.length || 1) * 46), x = 330;
         pos[id] = { x: x, y: oy, w: w, h: 46 };
-        var dead = o.dead, stroke = dead ? '#6e7681' : (o.orphan ? C.orange : C.blue);
+        var dead = o.dead, stroke = dead ? 'var(--ink-3)' : (o.orphan ? C.orange : C.blue);
         P.box(sv, x, oy, w, 46, { fill: dead ? '#111' : C.fill, stroke: stroke, sw: 1.6, opacity: dead ? 0.55 : 1 });
-        P.text(sv, x + w + 10, oy + 14, id === 'T' ? 'temp' : id, { cls: 'tm', fill: dead ? '#6e7681' : C.ink2 });
+        P.text(sv, x + w + 10, oy + 14, id === 'T' ? 'temp' : id, { cls: 'tm', fill: dead ? 'var(--ink-3)' : C.ink2 });
         P.text(sv, x + w + 10, oy + 33, dead ? 'freed' : 'refcount ' + rc[id], { cls: 'tms', fill: dead ? C.red : (o.orphan ? C.orange : C.cyan) });
         if (o.fn) { P.text(sv, x + 12, oy + 16, 'function append_to', { cls: 'tm' }); P.text(sv, x + 12, oy + 34, '__defaults__ = (●,)', { cls: 'tms' }); }
         else if (!o.list.length) P.text(sv, x + 14, oy + 23, 'list  [ ]', { cls: 'tm', fill: C.ink3 });
         else o.list.forEach(function (v, i) {
           P.box(sv, x + 14 + i * 46, oy + 8, 40, 30, { fill: C.fill2, stroke: C.line, rx: 4, opacity: dead ? 0.5 : 1 });
-          P.text(sv, x + 34 + i * 46, oy + 23, typeof v === 'string' ? '●' : String(v), { cls: 'tm', anchor: 'middle', fill: dead ? '#6e7681' : C.ink });
+          P.text(sv, x + 34 + i * 46, oy + 23, typeof v === 'string' ? '●' : String(v), { cls: 'tm', anchor: 'middle', fill: dead ? 'var(--ink-3)' : C.ink });
         });
         oy += 62;
       });
@@ -269,11 +269,11 @@
       wrap.appendChild(ctx);
       labels.forEach(function (l, i) {
         var s = c.steps[i], state = i >= upto ? 'todo' : (s.indexOf('hit') === 0 ? 'hit' : (s === 'err' ? 'err' : (s ? 'pass' : 'skip')));
-        var col = { todo: C.line, hit: C.acc, err: C.red, pass: C.ink3, skip: '#262c34' }[state];
+        var col = { todo: C.line, hit: C.acc, err: C.red, pass: C.ink3, skip: 'var(--sunk)' }[state];
         var mark = { todo: '·', hit: i === 4 ? '✔ __getattr__ runs' : '✔ answer', err: '✖ AttributeError', pass: '— no, continue', skip: '' }[state];
         if (state === 'pass' && i === 0) mark = s === 'none' ? '— nothing on the class' : (s === 'plain' ? '— plain attribute: remember it' : '— a descriptor: remember it');
-        var row = P.el('div', { style: 'display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.55rem .8rem;margin:.3rem 0;border-radius:8px;background:#161b22;border:1px solid ' + col + ';border-left:6px solid ' + col + ';opacity:' + (state === 'skip' ? .35 : 1) },
-          '<span style="color:var(--ink);font-size:.95rem">' + l + '</span><span style="font-family:var(--font-mono);font-size:.85rem;color:' + col + ';white-space:nowrap">' + mark + '</span>');
+        var row = P.el('div', { style: 'display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.55rem .8rem;margin:.3rem 0;border-radius:8px;background:var(--surface);border:1px solid ' + col + ';border-left:6px solid ' + col + ';opacity:' + (state === 'skip' ? .35 : 1) },
+          '<span style="color:var(--ink);font-size:.95rem">' + l + '</span><span style="font-family:var(--f-m);font-size:.85rem;color:' + col + ';white-space:nowrap">' + mark + '</span>');
         wrap.appendChild(row);
       });
       out.innerHTML = upto >= 5 || c.steps[upto - 1] && (c.steps[upto - 1].indexOf('hit') === 0 || c.steps[upto - 1] === 'err') ? '<b>' + c.q + '</b> → ' + c.res : '<b>' + c.q + '</b> …';
@@ -337,7 +337,7 @@
           var stroke = c === t.pick ? C.acc : (isHead && tr && tr[1] ? C.red : (j > 0 ? C.line : C.blue));
           var w = 18 + c.length * 9;
           var x = 90 + s.slice(0, j).reduce(function (a, cc) { return a + 26 + cc.length * 9; }, 0);
-          P.box(sv, x, y, w, 32, { fill: c === t.pick ? '#10241b' : C.fill, stroke: stroke, sw: c === t.pick ? 2.4 : 1.5 });
+          P.box(sv, x, y, w, 32, { fill: c === t.pick ? 'color-mix(in oklab,var(--c3) 20%,var(--surface))' : C.fill, stroke: stroke, sw: c === t.pick ? 2.4 : 1.5 });
           P.text(sv, x + w / 2, y + 16, c, { cls: 'tm', anchor: 'middle', fill: j > 0 ? C.ink3 : C.ink });
         });
       });
@@ -345,7 +345,7 @@
       P.text(sv, 16, oy, 'result', { cls: 'tms' });
       [h.name].concat(t.out).forEach(function (c, j) {
         var w = 18 + c.length * 9, x = 90 + [h.name].concat(t.out).slice(0, j).reduce(function (a, cc) { return a + 26 + cc.length * 9; }, 0);
-        P.box(sv, x, oy - 16, w, 32, { fill: '#10241b', stroke: C.acc });
+        P.box(sv, x, oy - 16, w, 32, { fill: 'color-mix(in oklab,var(--c3) 20%,var(--surface))', stroke: C.acc });
         P.text(sv, x + w / 2, oy, c, { cls: 'tm', anchor: 'middle' });
       });
       var msg;
@@ -400,7 +400,7 @@
       // timeline
       var x0 = 60, sc = 100;
       P.text(sv, 16, 130, 'TIMELINE', { cls: 'ts', weight: 700 });
-      for (var t = 0; t <= 6; t++) { P.S('line', { x1: x0 + t * sc, y1: 142, x2: x0 + t * sc, y2: 240, stroke: '#21262d' }, sv); P.text(sv, x0 + t * sc, 252, 't=' + t, { cls: 'tms', anchor: 'middle' }); }
+      for (var t = 0; t <= 6; t++) { P.S('line', { x1: x0 + t * sc, y1: 142, x2: x0 + t * sc, y2: 240, stroke: 'var(--sunk)' }, sv); P.text(sv, x0 + t * sc, 252, 't=' + t, { cls: 'tms', anchor: 'middle' }); }
       spec.forEach(function (s, r) {
         var y = 150 + r * 30; P.text(sv, 16, y + 10, s[0], { cls: 'tm', fill: colors[s[0]] });
         st.hist.filter(function (h) { return h[0] === s[0]; }).forEach(function (h) {

@@ -1,10 +1,15 @@
 ---
-title: "Chapter 22 — Beyond Python"
+title: "When Python is not enough"
+tease: "crossing the border once, not a million times"
+dek: "Compiled code is far faster, but every trip to it costs something. Carry a full load each time."
+ch: "z"
+quiz:
+  - { q: "Your NumPy code has a Python loop over every element. Why is it slower than lists?", a: "Every element crosses the border alone and is wrapped as a Python number. The crossing costs more than the sum." }
+  - { q: "What does this print?", c: "b = bytearray(b'cat')\nm = memoryview(b)\nm[0] = ord('h')\nprint(b.decode())", o: "hat", a: "The view has no copy of its own. It writes into the same memory." }
+  - { q: "What do you try before you write C?", a: "A better method, then a library that already does it in one call. Then Numba or Cython on the one hot function." }
+ten: "There is a very fast worker on the other side of a river. The ferry is slow. If you bring one potato at a time to be peeled, you spend the day on the ferry. Bring the whole sack at once and it is done in a minute. That is how Python talks to fast languages."
+try: "Carry the shopping from the hall to the kitchen one piece at a time. Then with a full bag. The work in the kitchen was the same."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 22 — Beyond Python
 
 > *"Crossing into C is cheap per byte and expensive per call. Design the boundary around that sentence."*
 
@@ -21,8 +26,6 @@ When a profiled, algorithmically sound hot loop is still too slow ([Chapter 21](
 </div>
 </div>
 
----
-
 ## The Boundary Rule, Measured
 
 From `bench/ffi_boundary.py` (CPython 3.13.18, NumPy 2.5.3, Xeon @ 2.1 GHz, $\cos$ of 1 000 000 floats, median of 5):
@@ -33,11 +36,11 @@ From `bench/ffi_boundary.py` (CPython 3.13.18, NumPy 2.5.3, Xeon @ 2.1 GHz, $\co
 | **`math.cos` per element** (a C builtin) | 50.1 | 1.0× | scalar code, small $n$ |
 | **`numpy.cos(arr)`** — one call for the whole buffer | 6.1 | 8.2× faster | any elementwise work on arrays |
 
-<div class="fig"><img src="assets/images/ffi_boundary.svg" alt="Bar chart: ctypes per-element 299.5 ms, math.cos per-element 50.1 ms, numpy.cos one call 6.1 ms"><div class="figcap">Generated from <code>bench/ffi_boundary.py</code>.</div></div>
+<div class="fig"><div role="img" aria-label="Bar chart: ctypes per-element 299.5 ms, math.cos per-element 50.1 ms, numpy.cos one call 6.1 ms">{% include figs/ffi_boundary.svg %}</div><div class="figcap">Generated from <code>bench/ffi_boundary.py</code>.</div></div>
 
 All three run the *same* C `cos`. What differs is how often execution crosses between the interpreter and native code. `ctypes` performs argument conversion and a dynamic foreign call each time (~250 ns of overhead per call); `math.cos` is a builtin with a fast calling convention (~20 ns of call overhead plus the list comprehension's per-element bytecode); `numpy.cos` crosses once and loops over a contiguous `double` buffer in C (and may use SIMD). The lesson generalises to every route below: **move the loop, not just the body**. A Rust or C++ function called a million times from a Python loop is often *slower* than the pure-Python version.
 
----
+<div class="lab" data-lab="ferry"></div>
 
 ## Calling Existing Native Code
 
@@ -68,8 +71,6 @@ print(list(memoryview(buf).cast("B").cast("d")))
 1.0
 [1.0, 2.0, 3.0, 4.0]
 ```
-
----
 
 ## Sharing Memory: The Buffer Protocol
 
@@ -112,8 +113,6 @@ BufferError: Existing exports of data: object cannot be re-sized
 
 `array.array` (typed, contiguous, ~8× smaller than a list of floats — [Chapter 13](./13_complexity_and_cost_models.md)) plus `memoryview` is the stdlib's answer when NumPy is unavailable; when it is available, NumPy and PyTorch interoperate through this protocol on CPU and through DLPack across devices.
 
----
-
 ## Writing Extensions
 
 | Route | Language | Build | Releases the GIL | Free-threaded support | Choose this when |
@@ -143,14 +142,12 @@ def sqrt_sum(double[::1] xs):            # typed memoryview: a buffer, no per-el
     return t
 ```
 
----
-
 ## Compiling Python Itself
 
 | | |
 |---|---|
 | **Mechanism** | Numba: JIT-compile a typed subset of Python + NumPy to LLVM at first call, specialised on argument types |
-| **Defined in** | numba.pydata.org |
+| **Defined in** | [numba.pydata.org](https://numba.pydata.org) |
 | **Since** | 2012 |
 | **Hooks into** | Decorator (`@njit`) wrapping the function; type inference from the first call's arguments ([Chapter 9](./09_decorators.md)) |
 | **Typical use** | Numeric loops that don't vectorise cleanly: DP tables, simulations, custom distance functions |
@@ -187,8 +184,6 @@ print(edit_distance_nb(np.array([1, 2, 3]), np.array([1, 3, 4])))
 
 `torch.compile` ([Chapter 12](./12_introspection_ast_and_codegen.md)) is the analogous route for tensor programs: it captures the graph from bytecode and generates fused kernels (Triton on GPU, C++/OpenMP on CPU). The [Vectorization](https://github.com/divine-benevolence/vectorization) volume covers when to express work as array operations versus compiled loops.
 
----
-
 ## Decision Guide
 
 <div class="diagram">
@@ -206,8 +201,6 @@ print(edit_distance_nb(np.array([1, 2, 3]), np.array([1, 3, 4])))
 </div>
 </div>
 
----
-
 ## Key Takeaways
 
 - The native boundary costs per call, not per element: the same C `cos` ran 6× slower than `math.cos` through `ctypes` per element and 8× faster through one `numpy.cos` call (measured).
@@ -221,15 +214,11 @@ print(edit_distance_nb(np.array([1, 2, 3]), np.array([1, 3, 4])))
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Extending and Embedding / C API Reference | Python docs | docs.python.org/3/extending/ | Reference ownership, GIL macros, module definition |
-| PEP 3118 — Revising the buffer protocol | Oliphant, Banks, 2006 | peps.python.org/pep-3118 | `Py_buffer`, shapes and strides |
-| PEP 688 — Making the buffer protocol accessible in Python | Zijlstra, 2022 | peps.python.org/pep-0688 | `__buffer__` (3.12) |
-| PEP 384 — Defining a Stable ABI | v. Löwis, 2009 | peps.python.org/pep-0384 | `abi3` wheels |
-| What's New in Python 3.15 | Python docs, 2026 | docs.python.org/3.15/whatsnew/3.15.html | Stable ABI for free-threaded builds |
-| Cython, pybind11, nanobind, PyO3, mypyc, Numba documentation | respective projects | cython.org, pybind11.readthedocs.io, nanobind.readthedocs.io, pyo3.rs, mypyc.readthedocs.io, numba.pydata.org | Capabilities, GIL handling, free-threading status |
-| DLPack | DMLC / Data APIs consortium | dmlc.github.io/dlpack | Cross-library, cross-device tensor exchange |
+| Extending and Embedding / C API Reference | Python docs | [docs.python.org/3/extending/](https://docs.python.org/3/extending/) | Reference ownership, GIL macros, module definition |
+| PEP 3118 — Revising the buffer protocol | Oliphant, Banks, 2006 | [peps.python.org/pep-3118](https://peps.python.org/pep-3118) | `Py_buffer`, shapes and strides |
+| PEP 688 — Making the buffer protocol accessible in Python | Zijlstra, 2022 | [peps.python.org/pep-0688](https://peps.python.org/pep-0688) | `__buffer__` (3.12) |
+| PEP 384 — Defining a Stable ABI | v. Löwis, 2009 | [peps.python.org/pep-0384](https://peps.python.org/pep-0384) | `abi3` wheels |
+| What's New in Python 3.15 | Python docs, 2026 | [docs.python.org/3.15/whatsnew/3.15.html](https://docs.python.org/3.15/whatsnew/3.15.html) | Stable ABI for free-threaded builds |
+| Cython, pybind11, nanobind, PyO3, mypyc, Numba documentation | respective projects | [cython.org](https://cython.org), [pybind11.readthedocs.io](https://pybind11.readthedocs.io), [nanobind.readthedocs.io](https://nanobind.readthedocs.io), [pyo3.rs](https://pyo3.rs), [mypyc.readthedocs.io](https://mypyc.readthedocs.io), [numba.pydata.org](https://numba.pydata.org) | Capabilities, GIL handling, free-threading status |
+| DLPack | DMLC / Data APIs consortium | [dmlc.github.io/dlpack](https://dmlc.github.io/dlpack) | Cross-library, cross-device tensor exchange |
 | `bench/ffi_boundary.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | Boundary-cost measurements |
-
----
-
-**Next:** [Chapter 23 — The Problem-Solving Playbook](./23_problem_solving_playbook.md) — putting the whole book to work on a problem you haven't seen.

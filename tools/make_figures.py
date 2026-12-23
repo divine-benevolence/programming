@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate every chart in assets/images/ from recorded measurements and exact formulas.
+"""Generate every chart in _includes/figs/ from recorded measurements and exact formulas.
 
 Data sources (never hand-typed numbers):
   * bench/RESULTS.md  — tables written by the bench/*.py scripts
@@ -12,6 +12,7 @@ Never hand-edit a generated SVG; change this script and re-run it.
 from __future__ import annotations
 
 import collections
+import io
 import math
 import re
 import sys
@@ -25,8 +26,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "images"
-OUT.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(ROOT / "tools"))
+import theme_svg  # noqa: E402  colours become the theme's variables
 
 BG, PANEL, GRID, INK, INK2, INK3 = "#0d1117", "#0d1117", "#30363d", "#f0f3f6", "#c9d1d9", "#9da7b3"
 ACC, CYAN, ORANGE, PURPLE, PINK, YELLOW, RED, BLUE, GREEN = (
@@ -39,7 +40,7 @@ plt.rcParams.update({
     "font.size": 13, "axes.titlesize": 15, "axes.titleweight": "bold", "axes.labelsize": 13,
     "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12, "legend.frameon": False,
     "font.family": ["Inter", "DejaVu Sans"], "svg.fonttype": "none", "axes.spines.top": False, "axes.spines.right": False,
-    "axes.axisbelow": True, "axes.titlepad": 12,
+    "axes.axisbelow": True, "axes.titlepad": 12, "svg.hashsalt": "pg",
 })
 
 
@@ -66,9 +67,11 @@ def conditions() -> str:
 def save(fig, name: str, note: str = "") -> None:
     if note:
         fig.text(0.995, -0.03, note, ha="right", va="top", fontsize=10, color=INK3)
-    fig.savefig(OUT / name, format="svg", bbox_inches="tight", pad_inches=0.25)
+    buf = io.StringIO()
+    fig.savefig(buf, format="svg", bbox_inches="tight", pad_inches=0.25)
     plt.close(fig)
-    print("wrote", OUT / name)
+    theme_svg.write(buf.getvalue(), name.removesuffix(".svg"))
+    print("wrote", name)
 
 
 R = results()

@@ -1,10 +1,11 @@
 ---
-title: "Appendix B — Complexity Reference"
+title: "What each operation costs"
+tease: "append is cheap, insert is not"
+dek: "The price of every built-in operation the guide uses, for CPython, with the measurements behind it."
+ch: '$'
+ten: "This is a price list. Some things cost the same however much you have. Some cost more the more you have. Look at the price before you do it a million times."
+try: "Find your page in a book with a bookmark. Then without one. Which would you rather do a hundred times?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Appendix B — Complexity Reference
 
 > *"If a chapter disagrees with this table, the appendix is the bug — fix both."*
 
@@ -12,7 +13,7 @@ title: "Appendix B — Complexity Reference"
 
 The cost of every built-in operation used in the book, for CPython. Average-case costs assume a reasonable hash distribution; worst cases are given where they differ. $n$ is the container's size, $k$ the size of the other operand or slice. Sources: the CPython wiki *TimeComplexity* page, the CPython source files named per section, and the measurements in [bench/RESULTS.md](./bench/RESULTS.md). Derivations are in [Chapter 13](./13_complexity_and_cost_models.md) and [Chapter 19](./19_data_structure_internals.md).
 
----
+<div class="lab" data-lab="price"></div>
 
 ## `list` — dynamic array (`Objects/listobject.c`)
 
@@ -109,7 +110,3 @@ The cost of every built-in operation used in the book, for CPython. Average-case
 | entering a `try` block (nothing raised) | ≈ 0 extra | — |
 | raising + catching `KeyError` | +100 over a lookup | ≈ 3.5× a guarded lookup |
 | `ctypes` call to a C function | ~250 overhead | — |
-
----
-
-**Next:** [Appendix C — DP Catalogue](./appendix_c_dp_catalogue.md) — every dynamic program in the book on one page.

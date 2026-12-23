@@ -1,0 +1,3 @@
+{%- comment -%} The number of the chapter, printed as a banner out of the character that stands for it in the Character Set. {%- endcomment -%}
+{%- if page.ch and me.n != nil -%}{% assign ds = me.n | append: "" | split: "" %}<div class="ban" aria-hidden="true">{% for d in ds %}<i>{% for r in site.data.font[d] %}{% assign cc = page.ch | escape %}{{ r | replace: " ", "  " | replace: "#", "¤¤" | replace: "¤", cc }}
+{% endfor %}</i>{% endfor %}</div>{%- endif -%}

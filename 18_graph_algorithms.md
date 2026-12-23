@@ -1,10 +1,15 @@
 ---
-title: "Chapter 18 — Graph Algorithms"
+title: "Dots and lines"
+tease: "who comes before whom"
+dek: "Cities and roads, tasks and what they wait for, a neural network and its gradients. All are dots with lines between them, and a few walks solve most questions."
+ch: "T"
+quiz:
+  - { q: "What does this print?", c: "from graphlib import TopologicalSorter, CycleError\ntry:\n    list(TopologicalSorter({'egg': ['hen'], 'hen': ['egg']}).static_order())\nexcept CycleError:\n    print('who was first?')", o: "who was first?", a: "In a ring nothing can come first, so there is no order." }
+  - { q: "Breadth first finds the shortest way. When is it wrong?", a: "When the roads have different lengths. It counts roads, not metres. Then use Dijkstra." }
+  - { q: "Why must no road have a negative length in Dijkstra’s method?", a: "It never looks again at a dot it has finished. A negative road could still make that dot nearer." }
+ten: "Draw your friends as dots and a line between two who know each other. Now you can ask funny questions. How many steps from you to that new girl? Whom must I ask to reach everybody? Computers use the same drawing for maps, for the order of putting on clothes, and for teaching a network."
+try: "Write down everything you put on in the morning, with an arrow from what must come first. Socks before shoes. Now find an order that never breaks an arrow."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 18 — Graph Algorithms
 
 > *"Most problems become graph problems the moment you draw what depends on what."*
 
@@ -24,8 +29,6 @@ Graphs are where the techniques of Part IV meet: traversal is search, shortest p
 </div>
 </div>
 
----
-
 ## Representations
 
 | Representation | Space | Edge query | Iterate neighbours | Choose this when |
@@ -36,8 +39,6 @@ Graphs are where the techniques of Part IV meet: traversal is search, shortest p
 | **Edge list** `list[(u, v, w)]` | $\Theta(E)$ | $\Theta(E)$ | $\Theta(E)$ | Kruskal, Bellman–Ford, input format |
 
 `collections.defaultdict(list)` builds adjacency lists without key checks. For graphs with millions of edges, Python objects dominate memory (an edge in a list-of-lists costs ~36+ bytes, [Chapter 13](./13_complexity_and_cost_models.md)); use CSR arrays (`scipy.sparse`) or a library (`networkx` for convenience, `igraph`/`rustworkx`/`graph-tool` for speed).
-
----
 
 ## BFS and DFS, Iteratively
 
@@ -90,8 +91,6 @@ Vertices 5 and 6 are absent: unreachable from 0. Running BFS from each unvisited
 Same graph, four algorithms. The only thing that changes between BFS, DFS and Dijkstra is the data structure holding the frontier:
 
 <div class="lab" data-lab="graph" data-alg="bfs"></div>
-
----
 
 ## Topological Sort
 
@@ -203,7 +202,7 @@ print(round(x.grad, 6), round((f(0.5 + h) - f(0.5 - h)) / (2 * h), 6))
 
 The `+=` in the last loop is the reason gradients accumulate in PyTorch (and must be zeroed between steps): a tensor used in several places receives a contribution from each consumer.
 
----
+<div class="lab" data-lab="dress"></div>
 
 ## Dijkstra's Algorithm
 
@@ -266,8 +265,6 @@ Dijkstra agrees with Bellman-Ford on 200 random graphs
 
 **Bellman–Ford is a DP**: after $k$ rounds, $\mathrm{dist}[v] \le$ the length of the shortest path to $v$ using at most $k$ edges. A shortest simple path has at most $V - 1$ edges, so $V - 1$ rounds suffice; any improvement in round $V$ proves a negative cycle. It is $\Theta(VE)$ — slower than Dijkstra, but correct with negative weights, which arise in arbitrage detection (log-prices) and in difference-constraint systems. With a target vertex and an admissible heuristic, Dijkstra becomes A\*.
 
----
-
 ## Union-Find
 
 | | |
@@ -310,8 +307,6 @@ True False 3
 ```
 
 Union-find answers connectivity *incrementally* as edges arrive — dataset deduplication (merge near-duplicate pairs into clusters), connected components in a streaming edge list, Kruskal's algorithm below — without re-running BFS after each edge.
-
----
 
 ## Minimum Spanning Trees: Kruskal
 
@@ -358,8 +353,6 @@ Kruskal matches brute force on 100 random graphs
 
 Single-linkage hierarchical clustering is Kruskal stopped early: removing the $k - 1$ heaviest MST edges leaves the $k$ single-linkage clusters.
 
----
-
 ## Key Takeaways
 
 - Choose the representation by operation: adjacency lists by default, sets for edge queries, matrices for dense graphs, edge lists for Kruskal and Bellman–Ford.
@@ -375,13 +368,9 @@ Single-linkage hierarchical clustering is Kruskal stopped early: removing the $k
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
 | *Introduction to Algorithms*, 4th ed., ch. 20–23 | Cormen et al., 2022 | MIT Press | BFS/DFS, topological sort, MST cut property, Dijkstra, Bellman–Ford |
-| "A note on two problems in connexion with graphs" | Dijkstra, 1959 | doi.org/10.1007/BF01386390 | Dijkstra's algorithm |
-| "Topological sorting of large networks" | Kahn, 1962 | doi.org/10.1145/368996.369025 | Kahn's algorithm |
-| "Efficiency of a Good But Not Linear Set Union Algorithm" | Tarjan, 1975 | doi.org/10.1145/321879.321884 | The $\alpha(n)$ bound for union-find |
-| "Automatic differentiation in machine learning: a survey" | Baydin et al., 2018 | arXiv:1502.05767 | Reverse mode as reverse topological traversal |
-| PyTorch autograd mechanics | PyTorch docs | pytorch.org/docs/stable/notes/autograd.html | Gradient accumulation and the graph traversal |
-| `graphlib`, `heapq` | Python docs | docs.python.org/3/library/graphlib.html | `TopologicalSorter`; heap API |
-
----
-
-**Next:** [Chapter 19 — Data Structure Internals](./19_data_structure_internals.md) — what `list`, `dict`, `deque` and `heapq` actually are, and why they cost what they cost.
+| "A note on two problems in connexion with graphs" | Dijkstra, 1959 | [doi.org/10.1007/BF01386390](https://doi.org/10.1007/BF01386390) | Dijkstra's algorithm |
+| "Topological sorting of large networks" | Kahn, 1962 | [doi.org/10.1145/368996.369025](https://doi.org/10.1145/368996.369025) | Kahn's algorithm |
+| "Efficiency of a Good But Not Linear Set Union Algorithm" | Tarjan, 1975 | [doi.org/10.1145/321879.321884](https://doi.org/10.1145/321879.321884) | The $\alpha(n)$ bound for union-find |
+| "Automatic differentiation in machine learning: a survey" | Baydin et al., 2018 | [arXiv:1502.05767](https://arxiv.org/abs/1502.05767) | Reverse mode as reverse topological traversal |
+| PyTorch autograd mechanics | PyTorch docs | [pytorch.org/docs/stable/notes/autograd.html](https://pytorch.org/docs/stable/notes/autograd.html) | Gradient accumulation and the graph traversal |
+| `graphlib`, `heapq` | Python docs | [docs.python.org/3/library/graphlib.html](https://docs.python.org/3/library/graphlib.html) | `TopologicalSorter`; heap API |

@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml numpy
+      - run: node tools/test_core.js
+      - run: python3 tools/check_snippets.py --strict
+      - run: python3 tools/check_quiz.py
+      - run: python3 tools/make_chars.py --check
+      - run: bundle exec jekyll build
+      - run: python3 tools/check_site.py

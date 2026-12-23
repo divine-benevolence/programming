@@ -1,10 +1,15 @@
 ---
-title: "Chapter 9 — Decorators"
+title: "One line on top"
+tease: "wrap a function without touching it"
+dek: "A decorator takes a function and gives back another in its place. One line on top changes what every call does."
+ch: "@"
+quiz:
+  - { q: "What does this print?", c: "def loud(f):\n    print('wrapping')\n    return f\n@loud\ndef hi():\n    print('hi')\nprint('start')\nhi()", o: "wrapping\nstart\nhi", a: "The decorator runs once, when the function is defined. That is before “start”." }
+  - { q: "What does this print?", c: "def deco(f):\n    def wrapper(): return f()\n    return wrapper\n@deco\ndef greet(): 'Says hello.'\nprint(greet.__name__, greet.__doc__)", o: "wrapper None", a: "The name is now tied to the wrapper. `functools.wraps` copies name and docstring over." }
+  - { q: "Why has a decorator with arguments three layers?", a: "The first call takes the arguments and gives back a decorator, the second takes the function, and the third is the function people call." }
+ten: "Imagine a parcel service that wraps every present before it goes out. You make the present as always. The service adds the paper, the ribbon and the card. If you want different paper, you change the service and none of the presents. In Python you order that service with one line that begins with @."
+try: "For one day, say “please note:” before everything you say. You did not change a sentence. You wrapped them all."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 9 — Decorators
 
 > *"`@d` is one line of syntax for one line of code: `f = d(f)`. Everything else is what you choose to return."*
 
@@ -24,8 +29,6 @@ Metaprogramming is code that inspects, generates or modifies code. Python offers
 </div>
 
 Each rung up is more powerful, affects more code at a distance, and is harder to debug. Most problems that look like they need a metaclass are solved by `__init_subclass__`; most that look like they need AST rewriting are solved by a decorator. This ladder is the "code is data" thread referenced throughout the book.
-
----
 
 ## Decorators Desugared
 
@@ -107,7 +110,7 @@ print(sorted(REGISTRY), REGISTRY["relu"](-2.0))
 
 Registration decorators are how plugin systems, CLI frameworks (`@app.command()`), routing (`@app.get("/")`), and model zoos (`@register_model`) work. The registry pattern in [Design Patterns ch. 6](https://divine-benevolence.github.io/design-patterns/06_registry) is this mechanism.
 
----
+<div class="lab" data-lab="stack"></div>
 
 ## The Wrapper Template and `functools.wraps`
 
@@ -153,8 +156,6 @@ print(inspect.signature(train_step))
 ```
 
 `try/finally` matters: the timing is recorded even if `fn` raises, and the exception propagates unchanged. A decorator should never swallow exceptions unless that is its stated purpose.
-
----
 
 ## Decorator Factories: Decorators With Arguments
 
@@ -227,8 +228,6 @@ TRACE: b(2,)
 
 Making the options keyword-only (`*, prefix`) is what makes this unambiguous: a positional callable can only be the decorated function.
 
----
-
 ## Stateful Decorators and Classes as Decorators
 
 State that must persist across calls lives either in the closure (`nonlocal`), as an attribute on the wrapper, or in a class instance whose `__call__` is the wrapper:
@@ -278,8 +277,6 @@ TypeError: Model.forward() missing 1 required positional argument: 'x'
 
 The fix is to make the decorator a descriptor by adding `__get__` that returns a bound version (`types.MethodType(self, obj)`) — or, simpler, write function-based decorators. Note also that `calls` is shared by every instance of `Model`, since there is one decorator object per *class attribute*, not per instance. Per-instance caches on methods (`functools.lru_cache` on a method) have the same sharing and additionally keep every `self` alive forever as a cache key; use `functools.cached_property`, or a cache keyed on a weak reference.
 
----
-
 ## Class Decorators
 
 A class decorator receives the finished class and returns a class — usually the same one, modified. It runs once, after the class body and metaclass have done their work, which makes it the right tool for "add generated methods to this one class":
@@ -306,8 +303,6 @@ Optim(lr=0.01, momentum=0.9)
 ```
 
 `@dataclass` is the industrial version: it reads `__annotations__`, generates `__init__`, `__repr__`, `__eq__` (and optionally `__hash__`, ordering, `__slots__`, `__match_args__`) as source text, and `exec`s it — see [Chapter 11](./11_metaclasses_and_class_creation.md). Class decorators do **not** propagate to subclasses; when every subclass must be processed, use `__init_subclass__` (rung 3).
-
----
 
 ## Typing Decorators With `ParamSpec`
 
@@ -339,8 +334,6 @@ calling scale
 
 When the decorator *adds* a parameter (e.g. injects a `session`), use `Concatenate[Session, P]` to describe the transformation. [Chapter 7](./07_types_and_static_typing.md) covers `ParamSpec`, `Concatenate` and variance in full.
 
----
-
 ## Decorators in the Wild
 
 | Decorator | What it returns | Mechanism | Choose this when |
@@ -354,8 +347,6 @@ When the decorator *adds* a parameter (e.g. injects a `session`), use `Concatena
 | **`torch.compile`** | an optimized module/function wrapper | frame-evaluation hook (PEP 523) — [Chapter 12](./12_introspection_ast_and_codegen.md) | hot PyTorch code on supported backends |
 | **`pytest.fixture`, `pytest.mark.*`** | the function, with metadata attached | registration | test setup and selection |
 | **`typing.overload`, `final`, `override` (3.12+)** | the function, marked for the checker | no-op at runtime (except `__final__`/`__override__` attributes) | static typing intent |
-
----
 
 ## Key Takeaways
 
@@ -371,14 +362,10 @@ When the decorator *adds* a parameter (e.g. injects a `session`), use `Concatena
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| PEP 318 — Decorators for Functions and Methods | Smith et al., 2003 | peps.python.org/pep-0318 | Syntax, desugaring, application order |
-| PEP 3129 — Class Decorators | Winter, 2007 | peps.python.org/pep-3129 | Class decorators |
-| PEP 614 — Relaxing Grammar Restrictions on Decorators | Bucher, 2020 | peps.python.org/pep-0614 | Arbitrary decorator expressions (3.9) |
-| PEP 612 — Parameter Specification Variables | Mendoza, 2019 | peps.python.org/pep-0612 | `ParamSpec`, `Concatenate` |
-| PEP 695 — Type Parameter Syntax | Traut, 2022 | peps.python.org/pep-0695 | `def f[**P, R]` syntax |
-| `Lib/functools.py` | CPython | github.com/python/cpython | `wraps`, `update_wrapper`, `WRAPPER_ASSIGNMENTS` |
+| PEP 318 — Decorators for Functions and Methods | Smith et al., 2003 | [peps.python.org/pep-0318](https://peps.python.org/pep-0318) | Syntax, desugaring, application order |
+| PEP 3129 — Class Decorators | Winter, 2007 | [peps.python.org/pep-3129](https://peps.python.org/pep-3129) | Class decorators |
+| PEP 614 — Relaxing Grammar Restrictions on Decorators | Bucher, 2020 | [peps.python.org/pep-0614](https://peps.python.org/pep-0614) | Arbitrary decorator expressions (3.9) |
+| PEP 612 — Parameter Specification Variables | Mendoza, 2019 | [peps.python.org/pep-0612](https://peps.python.org/pep-0612) | `ParamSpec`, `Concatenate` |
+| PEP 695 — Type Parameter Syntax | Traut, 2022 | [peps.python.org/pep-0695](https://peps.python.org/pep-0695) | `def f[**P, R]` syntax |
+| `Lib/functools.py` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | `wraps`, `update_wrapper`, `WRAPPER_ASSIGNMENTS` |
 | *Fluent Python*, 2nd ed., ch. 9 | Ramalho, 2022 | O'Reilly | Decorator factories, registration decorators |
-
----
-
-**Next:** [Chapter 10 — Descriptors](./10_descriptors.md) — the protocol that turns functions into methods and powers `property`.

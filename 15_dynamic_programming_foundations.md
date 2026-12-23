@@ -1,10 +1,15 @@
 ---
-title: "Chapter 15 — Dynamic Programming I: Foundations"
+title: "Never solve it twice"
+tease: "write the answer down"
+dek: "When the same small question comes up again and again, answer it once and keep the answer. That is all dynamic programming is. The rest is care."
+ch: "7"
+quiz:
+  - { q: "What two things must be true for dynamic programming to help?", a: "The same small questions come up again, and a best answer is made of best answers to them." }
+  - { q: "What does this print?", c: "best = [0] * 6\nfor c in range(2, 6):\n    best[c] = max(best[c], best[c - 2] + 10)\nprint(best[5])", o: "20", a: "Going up, the same thing is packed twice: once at 3, and again at 5. If each may be used only once, go down." }
+  - { q: "Memo or table: when would you choose which?", a: "The memo is easier to write and visits only what it needs. The table has no recursion limit, is faster, and lets you drop the rows you no longer need." }
+ten: "In how many ways can you climb thirty stairs if you take one or two at a time? If you try them all, you ask the same small questions more than a million times. If you write each answer on its stair, you need thirty little sums. The trick is not to be fast. The trick is to remember."
+try: "Write 1 on the ground and on the first stair. On every other stair write the sum of the two stairs below. The number on the top stair is the number of ways to get there."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 15 — Dynamic Programming I: Foundations
 
 > *"Dynamic programming is recursion that refuses to solve the same problem twice."*
 
@@ -18,8 +23,6 @@ Dynamic programming (DP) applies when a problem decomposes into subproblems that
 <div class="step"><b>Table in dependency order</b><span>Tabulation, bottom-up: state the seven fields first.</span></div>
 <div class="step"><b>Keep only needed rows</b><span>Space optimization — then re-verify against the oracle.</span></div>
 </div>
-
----
 
 ## When Is a Problem a DP?
 
@@ -57,15 +60,13 @@ for n in (10, 20, 25):
 25 242785 26
 ```
 
-<div class="fig"><img src="assets/images/fib_calls.svg" alt="Log-scale line chart: naive Fibonacci calls grow exponentially to over a million by n=30, memoized calls grow linearly as n+1"><div class="figcap">Exact call counts. The memoized line is n + 1 because each subproblem is computed once.</div></div>
+<div class="fig"><div role="img" aria-label="Log-scale line chart: naive Fibonacci calls grow exponentially to over a million by n=30, memoized calls grow linearly as n+1">{% include figs/fib_calls.svg %}</div><div class="figcap">Exact call counts. The memoized line is n + 1 because each subproblem is computed once.</div></div>
 
 Watch the repetition directly. Step through the call tree, then switch on the cache: every purple node is a lookup that replaces a whole subtree.
 
 <div class="lab" data-lab="fibtree"></div>
 
 177 calls for $n = 10$ — the same count `sys.monitoring` observed in [Chapter 12](./12_introspection_ast_and_codegen.md) — versus 11 distinct subproblems. Adding a cache changes $\Theta(\varphi^n)$ to $\Theta(n)$ without changing the recursion. That is the whole idea; everything else is engineering.
-
----
 
 ## The Seven-Field Recipe
 
@@ -82,8 +83,6 @@ Every DP in this book is specified through the same fields **before any code** (
 | 7 | **Reconstruction** | How do we recover the optimal *choice*, not just the optimal *value*? |
 
 **Designing the state** is the creative step. The state must capture *everything about the past that affects the future* and nothing more. A useful test: if two different partial solutions lead to the same state, every completion that works for one must work equally well for the other. If not, the state is missing information.
-
----
 
 ## Memoization vs Tabulation
 
@@ -106,7 +105,7 @@ Measured on LCS of two random 400-character DNA strings (`bench/dp_memo.py`, CPy
 | **2-D table bottom-up** | 14 | 1 | need reconstruction; $nm$ fits in memory |
 | **Two rolling rows** | 11 | 1 | value only; large $n, m$ |
 
-<div class="fig"><img src="assets/images/memo_vs_table.svg" alt="Bar chart: LCS of two 400-character strings takes 44 ms with functools.cache, 14 ms with a 2-D table, 11 ms with two rolling rows"><div class="figcap">Generated from <code>bench/dp_memo.py</code>.</div></div>
+<div class="fig"><div role="img" aria-label="Bar chart: LCS of two 400-character strings takes 44 ms with functools.cache, 14 ms with a 2-D table, 11 ms with two rolling rows">{% include figs/memo_vs_table.svg %}</div><div class="figcap">Generated from <code>bench/dp_memo.py</code>.</div></div>
 
 The memoized version is ~3× slower — a Python function call plus a dict lookup on a tuple key per state, versus a list index — and needs `sys.setrecursionlimit` beyond ~1000 levels. Its advantages are that it computes only the states actually reachable from the answer and that it is a mechanical transformation of the brute force. The workflow this book recommends: **write the brute-force recursion, add `@cache`, check against brute force on small inputs, then convert to a table if size or speed require it.**
 
@@ -114,8 +113,6 @@ Two memoization traps specific to Python:
 
 - **Arguments must be hashable.** Pass tuples or indices, not lists. Indices into immutable inputs (captured by closure) are the cleanest state.
 - **Module-level `@cache` persists across calls.** Define the memoized helper *inside* the solving function so each input gets a fresh cache, and the cache is freed when the function returns.
-
----
 
 ## Problem 1: Coin Change — Minimum Coins
 
@@ -174,8 +171,6 @@ The table for a tiny instance, to check by hand (coins {1, 5, 6, 9}):
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | $\mathrm{dp}[a]$ | 0 | 1 | 2 | 3 | 4 | 1 | 1 | 2 | 3 | 1 | 2 | 2 |
 
----
-
 ## Problem 2: Coin Change — Counting Ways, and Why Loop Order Matters
 
 Now count the number of distinct **combinations** (multisets) of coins that sum to $A$. 1+2 and 2+1 are the same combination.
@@ -217,8 +212,6 @@ print(count_combinations([1, 2, 5], 5), count_sequences([1, 2, 5], 5))
 ```
 
 Combinations of {1, 2, 5} summing to 5: {5}, {2,2,1}, {2,1,1,1}, {1,1,1,1,1} — four. With amounts in the outer loop, $\mathrm{dp}[a]$ means "number of *ordered sequences* summing to $a$" (the last coin can be any type), so 1+2+2, 2+1+2 and 2+2+1 are counted separately — nine. Both are correct DPs, for different states. Swapping loops without changing the state sentence is the most common DP bug in the wild.
-
----
 
 ## Problem 3: Longest Common Subsequence
 
@@ -305,8 +298,6 @@ print("ok")
 ok
 ```
 
----
-
 ## Problem 4: 0/1 Knapsack and Space Optimization
 
 Items with weights $w_i$ and values $v_i$; capacity $W$; each item used **at most once**. Maximise total value.
@@ -388,13 +379,9 @@ print(f"{trials} random instances verified; the two variants differ on {differ}"
 500 random instances verified; the two variants differ on 301
 ```
 
----
-
 ## Memoization Is "Programs Are Data"
 
 `functools.cache` is a decorator ([Chapter 9](./09_decorators.md)) that replaces a function with a wrapper consulting a dict keyed on the arguments — the function's *results* become data. That is the bridge between the two halves of this book: metaprogramming manipulates code as data; dynamic programming stores computation as data. In both, the move is to notice that something you were recomputing can be computed once and looked up. The same move appears in KV caches in transformer inference (attention keys and values for past tokens are a memo table indexed by position) and in build systems and `torch.compile`'s compiled-graph cache keyed by guards.
-
----
 
 ## Key Takeaways
 
@@ -413,10 +400,6 @@ print(f"{trials} random instances verified; the two variants differ on {differ}"
 | *Dynamic Programming* | Bellman, 1957 | Princeton University Press | The principle of optimality |
 | *Introduction to Algorithms*, 4th ed., ch. 14 | Cormen et al., 2022 | MIT Press | Elements of DP; LCS (and the ABCBDAB/BDCABA example); memoization vs bottom-up |
 | *Algorithm Design*, ch. 6 | Kleinberg, Tardos, 2005 | Pearson | Subset sum and knapsack; designing the state |
-| "A linear space algorithm for computing maximal common subsequences" | Hirschberg, 1975 | doi.org/10.1145/360825.360861 | Linear-space LCS reconstruction |
-| `functools.cache` / `lru_cache` | Python docs | docs.python.org/3/library/functools.html | Cache semantics and `cache_info` |
+| "A linear space algorithm for computing maximal common subsequences" | Hirschberg, 1975 | [doi.org/10.1145/360825.360861](https://doi.org/10.1145/360825.360861) | Linear-space LCS reconstruction |
+| `functools.cache` / `lru_cache` | Python docs | [docs.python.org/3/library/functools.html](https://docs.python.org/3/library/functools.html) | Cache semantics and `cache_info` |
 | `bench/dp_memo.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | Memo vs table vs rolling-row timings |
-
----
-
-**Next:** [Chapter 16 — Dynamic Programming II: Patterns](./16_dynamic_programming_patterns.md) — the recurring state shapes, and DP inside ML systems.

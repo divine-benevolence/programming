@@ -1,10 +1,15 @@
 ---
-title: "Chapter 5 — Iterators, Generators & Coroutines"
+title: "Functions that can pause"
+tease: "one at a time, please"
+dek: "A function can stop in the middle, hand something out, and go on later exactly where it was. Loops, streams and async are built on that."
+ch: "g"
+quiz:
+  - { q: "What does this print?", c: "g = (n for n in range(3))\nprint(2 in g, list(g))", o: "True []", a: "The search used up everything up to and including the 2. A generator can only be walked through once." }
+  - { q: "What does this print?", c: "def f():\n    try:\n        return 'try'\n    finally:\n        print('tidy up')\nprint(f())", o: "tidy up\ntry", a: "The return waits until finally is done." }
+  - { q: "Is `async` faster than ordinary code?", a: "Not at computing. It helps when many things are waiting, for the network for example, because one can go on while others wait." }
+ten: "Most functions run from start to end. Some can pause. They give you one thing, put a bookmark in, and sleep until you ask for the next. So you can walk through a list of a billion numbers without ever writing it down: you only make the one you need right now."
+try: "Read a story aloud to someone, one sentence each time they say “next”. You are a generator. The bookmark is what Python calls a frame."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 5 — Iterators, Generators & Coroutines
 
 > *"A generator is a function whose frame refuses to die."*
 
@@ -21,8 +26,6 @@ The `for` statement is sugar for a two-method protocol whose end is signalled by
   <div class="diagram-card orange"><div class="card-title">Context manager</div><div class="card-desc">a generator split at its single <code>yield</code></div></div>
 </div>
 </div>
-
----
 
 ## The Iterator Protocol
 
@@ -87,8 +90,6 @@ print([chunk for chunk in iter(functools.partial(stream.read, 3), b"")])
 ```text
 [b'abc', b'def', b'gh']
 ```
-
----
 
 ## Generators Are Suspended Frames
 
@@ -180,8 +181,6 @@ print(list(batches([1, 2, 3, 4, 5], 2)))
 [[1, 2], [3, 4], [5]]
 ```
 
----
-
 ## Two-Way Generators: `send`, `throw`, `close`
 
 `yield` is an **expression**. `g.send(v)` resumes the frame and makes the paused `yield` evaluate to `v`. The first resume must be `next(g)` (or `send(None)`) to advance to the first `yield` ("priming").
@@ -230,8 +229,6 @@ print(out)
 ```text
 [['a', 'b'], ['c']]
 ```
-
----
 
 ## Generator Pipelines and `itertools`
 
@@ -285,8 +282,6 @@ print([(k, len(list(g))) for k, g in itertools.groupby("aaabccdd")])
 [3, 3, 4, 4, 5]
 [('a', 3), ('b', 1), ('c', 2), ('d', 2)]
 ```
-
----
 
 ## Exceptions: Control Flow With a Cost Model
 
@@ -432,8 +427,6 @@ io errors: ['disk full']
 | `raise ... from err` when translating errors | `raise NewError(str(err))` — the original traceback is lost |
 | Let unexpected errors propagate | Log-and-continue in library code |
 
----
-
 ## Context Managers From Generators
 
 The `with` protocol is `__enter__` / `__exit__(exc_type, exc, tb)`. `contextlib.contextmanager` turns a generator with exactly one `yield` into a context manager: code before the `yield` is `__enter__`, the yielded value is bound by `as`, and code after is `__exit__`. An exception in the `with` body is **thrown into the generator** at the `yield` — the `throw` mechanism above — so `try/finally` around the `yield` is mandatory for cleanup.
@@ -463,8 +456,6 @@ print(events)
 ```
 
 `contextlib` also provides `ExitStack` (a dynamic number of managers, e.g. opening $n$ files), `suppress`, `nullcontext` (an optional manager), and `chdir` (3.11+). `torch.no_grad()` and `torch.autocast` are class-based context managers that also work as decorators, via `contextlib.ContextDecorator`-style `__call__` ([Chapter 9](./09_decorators.md)).
-
----
 
 ## Native Coroutines and the Event Loop
 
@@ -533,8 +524,6 @@ The same loop, animated — ready queue, sleeping heap and a timeline. Each brig
 
 `asyncio` adds real I/O readiness via `selectors`, cancellation (throwing `CancelledError` into the coroutine), structured concurrency (`asyncio.TaskGroup`, 3.11+), and timeouts (`asyncio.timeout`, 3.11+). The essential property is visible in the toy: **switches happen only at `await`/`yield`**. A coroutine that runs a CPU-bound loop without awaiting blocks every other task — the event loop is cooperative, not preemptive. When to choose asyncio over threads or processes is a [Chapter 8](./08_concurrency_and_parallelism.md) decision.
 
----
-
 ## Key Takeaways
 
 - `for` is `iter()` once plus `next()` until `StopIteration`; an iterable produces fresh iterators, an iterator is single-pass.
@@ -549,18 +538,14 @@ The same loop, animated — ready queue, sleeping heap and a timeline. Each brig
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| PEP 234 — Iterators | Yee, van Rossum, 2001 | peps.python.org/pep-0234 | The iterator protocol, `iter(callable, sentinel)` |
-| PEP 255 — Simple Generators | Schemenauer, Peters, Hetland, 2001 | peps.python.org/pep-0255 | Generators as resumable frames |
-| PEP 342 — Coroutines via Enhanced Generators | van Rossum, Eby, 2005 | peps.python.org/pep-0342 | `send`, `throw`, `close`, `yield` as expression |
-| PEP 380 — Syntax for Delegating to a Subgenerator | Ewing, 2009 | peps.python.org/pep-0380 | `yield from` semantics and return values |
-| PEP 479 — Change StopIteration handling inside generators | Angelico, van Rossum, 2014 | peps.python.org/pep-0479 | `StopIteration` → `RuntimeError` |
-| PEP 492 — Coroutines with async and await | Selivanov, 2015 | peps.python.org/pep-0492 | Native coroutines, `__await__` |
-| PEP 3134, PEP 654, PEP 678, PEP 765 | Yee 2005; Katriel et al. 2021; Niederhauser 2022; Katriel 2024 | peps.python.org | Exception chaining; `ExceptionGroup`/`except*`; `add_note`; `finally` control-flow warning (3.14) |
-| `InternalDocs/exception_handling.md` | CPython | github.com/python/cpython | Zero-cost exception tables (3.11) |
+| PEP 234 — Iterators | Yee, van Rossum, 2001 | [peps.python.org/pep-0234](https://peps.python.org/pep-0234) | The iterator protocol, `iter(callable, sentinel)` |
+| PEP 255 — Simple Generators | Schemenauer, Peters, Hetland, 2001 | [peps.python.org/pep-0255](https://peps.python.org/pep-0255) | Generators as resumable frames |
+| PEP 342 — Coroutines via Enhanced Generators | van Rossum, Eby, 2005 | [peps.python.org/pep-0342](https://peps.python.org/pep-0342) | `send`, `throw`, `close`, `yield` as expression |
+| PEP 380 — Syntax for Delegating to a Subgenerator | Ewing, 2009 | [peps.python.org/pep-0380](https://peps.python.org/pep-0380) | `yield from` semantics and return values |
+| PEP 479 — Change StopIteration handling inside generators | Angelico, van Rossum, 2014 | [peps.python.org/pep-0479](https://peps.python.org/pep-0479) | `StopIteration` → `RuntimeError` |
+| PEP 492 — Coroutines with async and await | Selivanov, 2015 | [peps.python.org/pep-0492](https://peps.python.org/pep-0492) | Native coroutines, `__await__` |
+| PEP 3134, PEP 654, PEP 678, PEP 765 | Yee 2005; Katriel et al. 2021; Niederhauser 2022; Katriel 2024 | [peps.python.org](https://peps.python.org) | Exception chaining; `ExceptionGroup`/`except*`; `add_note`; `finally` control-flow warning (3.14) |
+| `InternalDocs/exception_handling.md` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Zero-cost exception tables (3.11) |
 | `bench/exceptions.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | try/raise/LBYL timings |
-| `itertools`, `contextlib`, `asyncio` docs | Python docs | docs.python.org/3/library/ | `batched`, `pairwise`, `TaskGroup`, `timeout` |
-| `Objects/genobject.c`, `Lib/asyncio/base_events.py`, `Lib/asyncio/tasks.py` | CPython | github.com/python/cpython | Generator/coroutine objects, the loop and `Task.__step` |
-
----
-
-**Next:** [Chapter 6 — Functional Programming](./06_functional_programming.md) — functions as values, and what Python does and doesn't give you for programming with them.
+| `itertools`, `contextlib`, `asyncio` docs | Python docs | [docs.python.org/3/library/](https://docs.python.org/3/library/) | `batched`, `pairwise`, `TaskGroup`, `timeout` |
+| `Objects/genobject.c`, `Lib/asyncio/base_events.py`, `Lib/asyncio/tasks.py` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Generator/coroutine objects, the loop and `Task.__step` |

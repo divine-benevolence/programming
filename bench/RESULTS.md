@@ -1,10 +1,8 @@
 ---
-title: "Benchmark Results"
+title: "Measurements"
+dek: "Every timing quoted in the guide, with the machine it was taken on. The scripts are in the folder bench of the repository."
+bodyclass: no-terms
 ---
-
-[← Back to Table of Contents](../README.md)
-
-# Benchmark Results
 
 Recorded 2026-11-20. Machine: 4 vCPU Intel Xeon @ 2.10 GHz (cloud container), Linux x86-64, CPython 3.13.18 (GIL build).
 Re-run any script with `python3 bench/<name>.py` from the repo root's `bench/` directory. Ratios are the portable part; absolute ns will differ on your machine.
@@ -109,3 +107,13 @@ Re-run any script with `python3 bench/<name>.py` from the repo root's `bench/` d
 | try: d[k] — key missing (KeyError raised)    | 140.4 |   3.5x |
 | if k in d — key missing (LBYL)               |  43.0 |   1.1x |
 | d.get(k, -1) — key missing                   |  45.6 |   1.1x |
+
+## stairs.py
+
+> CPython 3.13.18, Linux x86_64, x86_64; ways(30); median of 5. Recorded 2026-12-23 on another machine of the same kind (4 vCPU Intel Xeon @ 2.30 GHz)
+
+| program | µs | calls |
+|---|---:|---:|
+| six lines | 67,944 | 2,692,537 |
+| with `@cache` | 4.2 | 59, of which 28 are answered from the dict |
+| a loop with two names | 0.52 | 1 |

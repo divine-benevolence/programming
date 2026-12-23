@@ -1,0 +1,62 @@
+- part: "Start here"
+  line: 0
+  pages:
+    - { title: "Home", url: / }
+    - { title: "The Big Picture", url: /big_picture }
+    - { title: "The Character Set", url: /characters }
+    - { n: 0, title: "The whole subject on one page", url: /00_grand_overview, tease: "three floors, two staircases" }
+- part: "How Python runs"
+  line: 1
+  pages:
+    - { n: 1, title: "From source to bytecode", url: /01_from_source_to_bytecode, tease: "what happens between your file and the first result" }
+    - { n: 2, title: "Names and things", url: /02_objects_names_and_memory, tease: "a name is a label, not a box" }
+    - { n: 3, title: "Where a name is looked up", url: /03_scope_closures_and_binding, tease: "inside, around, module, built in" }
+    - { n: 4, title: "What the dot does", url: /04_the_data_model_and_attribute_lookup, tease: "one search, always in the same order" }
+    - { n: 5, title: "Functions that can pause", url: /05_iterators_generators_and_coroutines, tease: "one at a time, please" }
+- part: "Ways of saying it"
+  line: 2
+  pages:
+    - { n: 6, title: "Functions that leave no traces", url: /06_functional_programming, tease: "same question, same answer" }
+    - { n: 7, title: "Saying what fits", url: /07_types_and_static_typing, tease: "finding the mistake before it runs" }
+    - { n: 8, title: "Many things at once", url: /08_concurrency_and_parallelism, tease: "waiting is not working" }
+- part: "Programs that write programs"
+  line: 3
+  pages:
+    - { n: 9, title: "One line on top", url: /09_decorators, tease: "wrap a function without touching it" }
+    - { n: 10, title: "Things that answer for a name", url: /10_descriptors, tease: "what property really is" }
+    - { n: 11, title: "How a class is made", url: /11_metaclasses_and_class_creation, tease: "six hooks, and the one you want" }
+    - { n: 12, title: "Programs that read programs", url: /12_introspection_ast_and_codegen, tease: "code is a tree you can climb" }
+- part: "Ways to solve it"
+  line: 4
+  pages:
+    - { n: 13, title: "What will it cost?", url: /13_complexity_and_cost_models, tease: "when twice the data takes four times as long" }
+    - { n: 14, title: "Solve it with a smaller one", url: /14_recursion_and_divide_and_conquer, tease: "halve it, halve it again" }
+    - { n: 15, title: "Never solve it twice", url: /15_dynamic_programming_foundations, tease: "write the answer down" }
+    - { n: 16, title: "Eight shapes of a table", url: /16_dynamic_programming_patterns, tease: "a row, a grid, a triangle, a tree" }
+    - { n: 17, title: "Take the best one now", url: /17_greedy_algorithms, tease: "sometimes right, and then unbeatable" }
+    - { n: 18, title: "Dots and lines", url: /18_graph_algorithms, tease: "who comes before whom" }
+    - { n: 19, title: "Inside lists, dicts and heaps", url: /19_data_structure_internals, tease: "where your data really sits" }
+    - { n: 20, title: "One number, many switches", url: /20_bit_manipulation, tease: "sixty-four answers in one step" }
+- part: "Making it fast"
+  line: 5
+  pages:
+    - { n: 21, title: "Measure, then change", url: /21_profiling_and_optimization, tease: "your guess is probably wrong" }
+    - { n: 22, title: "When Python is not enough", url: /22_beyond_python, tease: "crossing the border once, not a million times" }
+- part: "Putting it together"
+  line: 6
+  pages:
+    - { n: 23, title: "A problem you have never seen", url: /23_problem_solving_playbook, tease: "read, brute force, remember, tidy up" }
+- part: "Appendices"
+  line: 0
+  pages:
+    - { n: B, title: "What each operation costs", url: /appendix_b_complexity_reference, tease: "append is cheap, insert is not" }
+    - { n: C, title: "Twenty-three problems, one recipe", url: /appendix_c_dp_catalogue, tease: "state, step, start, order, answer" }
+    - { n: D, title: "Which Python has what", url: /appendix_d_python_versions, tease: "3.8 to 3.15" }
+    - { n: E, title: "Books and a reading order", url: /appendix_e_bibliography, tease: "what to read next" }
+- part: "At the back"
+  line: 0
+  pages:
+    - { title: "The lab bench", url: /labs }
+    - { title: "Measurements", url: /bench/RESULTS }
+    - { title: "Glossary", url: /appendix_a_glossary, tease: "every term, one meaning" }
+    - { title: "Sources & further reading", url: /sources }

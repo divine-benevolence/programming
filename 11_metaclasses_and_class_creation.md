@@ -1,11 +1,17 @@
 ---
-title: "Chapter 11 — Metaclasses & Class Creation"
+title: "How a class is made"
+tease: "six hooks, and the one you want"
+dek: "A class is a thing that Python builds while your program runs. There are six places where you can have a say, and you nearly always want the smallest."
+ch: "m"
+quiz:
+  - { q: "What does this print?", c: "class A:\n    print('body')\nprint('after')\nA()\nA()", o: "body\nafter", a: "The body of a class runs once, when the class is made. It does not run for every object." }
+  - { q: "What does this print?", c: "class Kind:\n    all = []\n    def __init_subclass__(cls):\n        Kind.all.append(cls.__name__)\nclass Cat(Kind): pass\nclass Kitten(Cat): pass\nprint(Kind.all)", o: "['Cat', 'Kitten']", a: "The grandchild is reported too." }
+  - { q: "When do you need a metaclass?", a: "When you have to change how the class is made or how the class itself behaves, for example what the body writes into, or what `len(MyClass)` does. For a list of subclasses `__init_subclass__` is enough." }
+ten: "A cookie cutter makes cookies. But who makes the cutter? In Python the cutter is made by a machine too, and you can change that machine. Then all cutters come out a bit different, and all the cookies as well. It is great power, so people use it rarely."
+try: "Cut a stencil from card and draw ten stars with it. Now cut a tiny notch into the stencil. What happened to the next ten?"
 ---
+
 {% raw %}
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 11 — Metaclasses & Class Creation
 
 > *"Metaclasses are deeper magic than 99% of users should ever worry about." — Tim Peters. The remaining 1% should first try `__init_subclass__`.*
 
@@ -26,8 +32,6 @@ A `class` statement is executable code that builds an object. Between the `class
 </div>
 </div>
 
----
-
 ## `type` Is a Class Factory
 
 Every class is an instance of its metaclass, and the default metaclass is `type`. The three-argument form of `type` *is* class creation:
@@ -45,8 +49,6 @@ Optim with lr=0.1 <class 'type'> <class 'type'>
 ```
 
 `type(type) is type`: the chain terminates in a fixed point. Every class you have ever written was created by a call equivalent to the one above; the `class` statement is just the friendly syntax that builds the namespace dict by executing the body.
-
----
 
 ## Every Hook, In Order
 
@@ -114,7 +116,7 @@ Notes on each hook:
 - **`type.__new__`** copies the namespace into a fresh class `__dict__`, computes `__mro__` ([Chapter 4](./04_the_data_model_and_attribute_lookup.md)), lays out `__slots__`, then calls `__set_name__` on every attribute that has one and finally the **parent's** `__init_subclass__`. Class keyword arguments (`tag="x"`) flow to both `__prepare__` and `__init_subclass__`.
 - **`Meta.__call__`** runs on every *instantiation*: it is what calls `cls.__new__` and then `cls.__init__`. Overriding it is how singletons and instance caches are built at the metaclass level — and how you add per-instance cost to every object of every subclass, so do it only deliberately.
 
----
+<div class="lab" data-lab="hooks"></div>
 
 ## `__init_subclass__`: The Hook You Usually Want
 
@@ -169,8 +171,6 @@ Compare with the alternatives:
 | **`__set_name__`** | each descriptor attribute | the descriptor / owner | yes | per-field setup ([Chapter 10](./10_descriptors.md)) |
 | **Metaclass** | the base and every subclass | the namespace *during* body execution, the class's own behaviour (`len(cls)`, `cls[...]`, `isinstance` checks) | only if metaclasses are compatible | namespace control, operators on classes |
 
----
-
 ## Object Creation: `__new__` Then `__init__`
 
 The same two-phase protocol applies one level down, when a class creates an *instance*: `Cls(*args)` is `type(Cls).__call__`, which calls `Cls.__new__(Cls, *args)` to **allocate** the object and then, if the result is an instance of `Cls`, `obj.__init__(*args)` to **initialise** it.
@@ -205,8 +205,6 @@ ValueError: below absolute zero
 ```
 
 If `__new__` returns an object that is *not* an instance of the class, `__init__` is skipped — the mechanism behind factory-style constructors and interning caches. Because the call goes through `type(Cls).__call__`, a metaclass that overrides `__call__` sits around both steps for every instance, which is why it was the last line of the trace above.
-
----
 
 ## When a Metaclass Is Genuinely Needed
 
@@ -298,8 +296,6 @@ TypeError: metaclass conflict: the metaclass of a derived class must be a (non-s
 
 The fix is a combined `class MetaAB(MetaA, MetaB)` — feasible only if both metaclasses were written cooperatively. This is the practical reason libraries avoid metaclasses: a user who mixes your base class with an `ABC`, a Qt `QObject`, or a Django `Model` will hit this. `__init_subclass__` never conflicts.
 
----
-
 ## How `@dataclass` Writes Your Methods
 
 | | |
@@ -365,8 +361,6 @@ def __init__(self, x, y=_dflt_y):
 
 Why generate source instead of writing one generic `__init__(self, **kwargs)` that loops over fields? Because the generated function has the **real signature** — positional parameters, defaults, correct error messages for missing arguments, `inspect.signature` support — and runs at hand-written speed with no per-call loop over field metadata. The same reasoning drives `collections.namedtuple` (historically also `exec`-based) and attrs. [Chapter 12](./12_introspection_ast_and_codegen.md) covers `exec`, `compile` and building code from ASTs instead of strings.
 
----
-
 ## Decision Guide
 
 <div class="diagram">
@@ -382,8 +376,6 @@ Why generate source instead of writing one generic `__init__(self, **kwargs)` th
 </div>
 </div>
 
----
-
 ## Key Takeaways
 
 - A class is an object created by calling its metaclass, `type` by default: `type(name, bases, namespace)` is class creation.
@@ -398,14 +390,11 @@ Why generate source instead of writing one generic `__init__(self, **kwargs)` th
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Language Reference §3.3.3 — Customizing class creation | Python docs | docs.python.org/3/reference/datamodel.html | Metaclass determination, `__prepare__`, the creation sequence |
-| PEP 3115 — Metaclasses in Python 3000 | Talin, 2007 | peps.python.org/pep-3115 | `__prepare__` and class keyword arguments |
-| PEP 487 — Simpler customisation of class creation | Teichmann, 2016 | peps.python.org/pep-0487 | `__init_subclass__`, `__set_name__` |
-| PEP 557 — Data Classes | Smith, 2017 | peps.python.org/pep-0557 | Field rules, generated methods, hash semantics |
-| PEP 3119 — Introducing Abstract Base Classes | van Rossum, Talin, 2007 | peps.python.org/pep-3119 | `ABCMeta`, `register`, `__subclasshook__` |
-| `Lib/dataclasses.py`, `Lib/enum.py`, `Lib/_py_abc.py`, `Objects/typeobject.c` | CPython | github.com/python/cpython | Source generation; `_EnumDict`; `__instancecheck__`; `type_new` |
+| Language Reference §3.3.3 — Customizing class creation | Python docs | [docs.python.org/3/reference/datamodel.html](https://docs.python.org/3/reference/datamodel.html) | Metaclass determination, `__prepare__`, the creation sequence |
+| PEP 3115 — Metaclasses in Python 3000 | Talin, 2007 | [peps.python.org/pep-3115](https://peps.python.org/pep-3115) | `__prepare__` and class keyword arguments |
+| PEP 487 — Simpler customisation of class creation | Teichmann, 2016 | [peps.python.org/pep-0487](https://peps.python.org/pep-0487) | `__init_subclass__`, `__set_name__` |
+| PEP 557 — Data Classes | Smith, 2017 | [peps.python.org/pep-0557](https://peps.python.org/pep-0557) | Field rules, generated methods, hash semantics |
+| PEP 3119 — Introducing Abstract Base Classes | van Rossum, Talin, 2007 | [peps.python.org/pep-3119](https://peps.python.org/pep-3119) | `ABCMeta`, `register`, `__subclasshook__` |
+| `Lib/dataclasses.py`, `Lib/enum.py`, `Lib/_py_abc.py`, `Objects/typeobject.c` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Source generation; `_EnumDict`; `__instancecheck__`; `type_new` |
 
----
-
-**Next:** [Chapter 12 — Introspection, AST & Code Generation](./12_introspection_ast_and_codegen.md) — the top rungs: reading, rewriting and generating code, and changing how modules load.
 {% endraw %}

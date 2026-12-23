@@ -1,10 +1,15 @@
 ---
-title: "Chapter 2 — Objects, Names & Memory"
+title: "Names and things"
+tease: "a name is a label, not a box"
+dek: "A name points at a thing. Two names can point at the same thing, and most surprises in Python begin there."
+ch: "="
+quiz:
+  - { q: "What does this print?", c: "a = [1]\nb = a\nb += [2]\nc = (1,)\nd = c\nd += (2,)\nprint(a, c)", o: "[1, 2] (1,)", a: "A list changes in place, so a sees it. A tuple cannot, so d is tied to a new one and c keeps the old." }
+  - { q: "What does this print?", c: "row = [0] * 2\ngrid = [row] * 2\ngrid[0][0] = 9\nprint(grid)", o: "[[9, 0], [9, 0]]", a: "The star copied the arrow and not the list. Both rows are one list." }
+  - { q: "When does CPython free a thing?", a: "As soon as nothing points to it any more. Only things that point at each other in a ring have to wait for the collector." }
+ten: "In Python a name is not a box with something inside. It is a label on a string, tied to a thing. You can tie two labels to one thing. If somebody then paints the thing red, it is red whichever label you follow. When the last label is cut, Python throws the thing away."
+try: "Stick two notes on one cup: “mine” and “the blue one”. Drink from “mine”. Now look into “the blue one”."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 2 — Objects, Names & Memory
 
 > *"Variables don't hold values. Names refer to objects. Almost every Python bug about 'copies' is a forgotten second name."*
 
@@ -19,8 +24,6 @@ This chapter fixes the vocabulary the rest of the book uses: an **object** lives
   <div class="diagram-card green"><div class="card-title">Objects</div><div class="card-desc">a header (refcount + type pointer) followed by type-specific data. Identity = address for the object's lifetime.</div></div>
 </div>
 </div>
-
----
 
 ## The Object Header
 
@@ -84,8 +87,6 @@ The outer list reports 64 bytes; the inner list it points to is 8 KB. For deep s
 <div class="receipt"><div class="r-head">ONE MILLION INTS</div><div class="r-sub">as a Python list</div><div class="r-rule"></div><div class="r-line"><span>1,000,000 pointers × 8 B</span><span>8.0 MB</span></div><div class="r-line"><span>1,000,000 int objects</span><span>32.0 MB</span></div><div class="r-line muted"><span>(getsizeof says 28 B; pymalloc</span><span></span></div><div class="r-line muted"><span> allocates 32-byte blocks)</span><span></span></div><div class="r-rule"></div><div class="r-total"><span>TOTAL</span><span>40.0 MB</span></div><div class="r-foot">tracemalloc · CPython 3.13</div></div>
 <div class="receipt"><div class="r-head">ONE MILLION INTS</div><div class="r-sub">as array('q') / NumPy int64</div><div class="r-rule"></div><div class="r-line"><span>array('q') buffer</span><span>8.2 MB</span></div><div class="r-line"><span>numpy.arange(N, dtype=int64)</span><span>8.0 MB</span></div><div class="r-line muted"><span>no per-element objects</span><span></span></div><div class="r-line hl"><span>saving vs list</span><span>≈ 5×</span></div><div class="r-rule"></div><div class="r-total"><span>TOTAL</span><span>8.0 MB</span></div><div class="r-foot">same numbers, one contiguous buffer</div></div>
 </div>
-
----
 
 ## Names Are Bindings
 
@@ -166,8 +167,6 @@ True False
 
 `[[0] * 3] * 3` is the most common way to get a DP table wrong ([Chapter 15](./15_dynamic_programming_foundations.md)): sequence repetition copies *references*.
 
----
-
 ## The Mutable Default Argument
 
 Default values are evaluated **once**, when `def` executes, and stored on the function object (`__defaults__`). A mutable default is therefore shared by every call that doesn't pass the argument:
@@ -202,8 +201,6 @@ print(append_to(1), append_to(2))
 
 When `None` is itself a meaningful argument, use a private sentinel object: `_MISSING = object()`, then `if bucket is _MISSING`. The same evaluated-once rule makes a default argument the classic workaround for late-binding closures ([Chapter 3](./03_scope_closures_and_binding.md)).
 
----
-
 ## `is` Versus `==`
 
 `==` calls `__eq__` and asks "same value?"; `is` compares identity and cannot be overridden. Use `is` only for singletons (`None`, `True`, `False`, `NotImplemented`, `Ellipsis`, sentinels) and when you truly mean identity.
@@ -224,8 +221,6 @@ True True
 ```
 
 Both caches are implementation details; code that depends on them is wrong. Note the last line: values that compare equal must hash equal, across types — the `__eq__`/`__hash__` contract is in [Chapter 4](./04_the_data_model_and_attribute_lookup.md).
-
----
 
 ## Reference Counting
 
@@ -274,8 +269,6 @@ print(sys.getrefcount(None) > 10**9)
 True
 ```
 
----
-
 ## The Cycle Collector
 
 Reference counting cannot free a cycle: each object in it keeps the others' counts above zero.
@@ -306,8 +299,6 @@ The collector (`Python/gc.c`, documented in `InternalDocs/garbage_collector.md`)
 The second pass matters: an object whose remainder is zero is *not* necessarily garbage — a reachable object inside the set may still point to it. Objects that survive a collection are promoted, and older objects are scanned less often (thresholds in `gc.get_threshold()`; 3.14 switched the default build to an incremental collector to bound pause times).
 
 **When it matters in ML code.** Cycles that hold large tensors (a model referencing a callback that references the trainer that references the model) are freed only when the collector runs, so GPU memory may appear to "leak" until a `gc.collect()`. Break the cycle with a weak reference, or delete explicitly.
-
----
 
 ## Weak References
 
@@ -342,8 +333,6 @@ None
 
 `weakref.finalize(obj, fn, *args)` is the safe replacement for `__del__`: it runs `fn` when `obj` dies, survives interpreter shutdown ordering better, and cannot resurrect the object. `__del__` methods can resurrect `self`, run at unpredictable times on other implementations, and swallow exceptions (printed to stderr, never raised).
 
----
-
 ## Attribute Storage and `__slots__`
 
 An ordinary instance stores attributes in a per-instance dict. Since 3.11–3.13 CPython stores them as **inline values** and only materialises a real `dict` when something asks for `__dict__` — which is why the measurement below depends on whether you look:
@@ -372,8 +361,6 @@ print(sys.getsizeof(p.__dict__))   # asking for __dict__ materialises it
 
 `__slots__` replaces the per-instance dict with fixed descriptors on the class ([Chapter 10](./10_descriptors.md)): it removes the possibility of a 300-byte materialised dict, forbids typo'd attributes, and gives predictable memory for millions of small objects. It costs flexibility (no ad-hoc attributes, no `__weakref__` unless listed, multiple-inheritance layout conflicts). Use it for record-like classes created in bulk; `@dataclass(slots=True)` (3.10+) generates it for you.
 
----
-
 ## Key Takeaways
 
 - A name is a binding in a namespace; an object has identity, type and value. Assignment binds; it never copies.
@@ -388,14 +375,10 @@ print(sys.getsizeof(p.__dict__))   # asking for __dict__ materialises it
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Python Language Reference §3.1 — Objects, values and types | Python docs | docs.python.org/3/reference/datamodel.html | Identity, type, value; mutability definitions |
-| PEP 393 — Flexible String Representation | v. Löwis, 2010 | peps.python.org/pep-0393 | 1/2/4-byte string kinds |
-| PEP 683 — Immortal Objects | Snow, Eric & Trejo, 2022 | peps.python.org/pep-0683 | Immortal refcounts in 3.12 |
-| PEP 205 — Weak References | Drake, 2000 | peps.python.org/pep-0205 | Weak reference semantics |
-| PEP 703 — Making the GIL Optional | Gross, 2023 | peps.python.org/pep-0703 | Biased reference counting in free-threaded builds |
-| `Include/object.h`, `Python/gc.c`, `InternalDocs/garbage_collector.md` | CPython | github.com/python/cpython | Header layout, the cycle-detection algorithm |
-| `gc` module docs | Python docs | docs.python.org/3/library/gc.html | Thresholds, generations, incremental GC in 3.14 |
-
----
-
-**Next:** [Chapter 3 — Scope, Closures & Binding](./03_scope_closures_and_binding.md) — which namespace a name is looked up in, and how inner functions keep outer names alive.
+| Python Language Reference §3.1 — Objects, values and types | Python docs | [docs.python.org/3/reference/datamodel.html](https://docs.python.org/3/reference/datamodel.html) | Identity, type, value; mutability definitions |
+| PEP 393 — Flexible String Representation | v. Löwis, 2010 | [peps.python.org/pep-0393](https://peps.python.org/pep-0393) | 1/2/4-byte string kinds |
+| PEP 683 — Immortal Objects | Snow, Eric & Trejo, 2022 | [peps.python.org/pep-0683](https://peps.python.org/pep-0683) | Immortal refcounts in 3.12 |
+| PEP 205 — Weak References | Drake, 2000 | [peps.python.org/pep-0205](https://peps.python.org/pep-0205) | Weak reference semantics |
+| PEP 703 — Making the GIL Optional | Gross, 2023 | [peps.python.org/pep-0703](https://peps.python.org/pep-0703) | Biased reference counting in free-threaded builds |
+| `Include/object.h`, `Python/gc.c`, `InternalDocs/garbage_collector.md` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Header layout, the cycle-detection algorithm |
+| `gc` module docs | Python docs | [docs.python.org/3/library/gc.html](https://docs.python.org/3/library/gc.html) | Thresholds, generations, incremental GC in 3.14 |

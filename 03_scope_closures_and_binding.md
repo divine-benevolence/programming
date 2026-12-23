@@ -1,10 +1,15 @@
 ---
-title: "Chapter 3 — Scope, Closures & Binding"
+title: "Where a name is looked up"
+tease: "inside, around, module, built in"
+dek: "Python decides where a name lives before the function ever runs, and finds out what it means only when the line is reached."
+ch: "c"
+quiz:
+  - { q: "What does this print?", c: "fs = [lambda: i for i in range(3)]\nprint([f() for f in fs])", o: "[2, 2, 2]", a: "The three functions share one variable. When they are called, the loop is over and it holds 2." }
+  - { q: "What does this print?", c: "x = 1\ndef f():\n    try:\n        print(x)\n    except UnboundLocalError:\n        print('no x yet')\n    x = 2\nf()", o: "no x yet", a: "The assignment further down makes x local in all of f. At the print it has no value." }
+  - { q: "You patch a function in the module where it was defined, and nothing changes. Why?", a: "The other module did `from m import f` and has a label of its own. Patch the name where it is looked up." }
+ten: "If you call “Mum!” at home, one person answers. If you call it in a school playground, nobody knows whom you mean. Names in a program are like that. Python looks in the room first, then in the house, then in the street, and last in the big book of names that everyone shares."
+try: "Find a word that means one thing in your family and something else at school. Which one do you mean when you say it at home?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 3 — Scope, Closures & Binding
 
 > *"Python decides where a name lives before your code runs, and decides what it refers to only when your code asks."*
 
@@ -21,8 +26,6 @@ Scope answers *which namespace* a name is resolved in; binding answers *which ob
   <div class="layer green">B — Builtins: builtins.__dict__ (LOAD_GLOBAL fallback)</div>
 </div>
 </div>
-
----
 
 ## Scope Is Decided at Compile Time
 
@@ -67,7 +70,7 @@ The augmented assignment binds `count`, so the compiler made `count` local for t
 
 `nonlocal` requires the name to exist in an enclosing function scope at compile time; it can never refer to a module global.
 
----
+<div class="lab" data-lab="legb"></div>
 
 ## Closures and Cells
 
@@ -112,8 +115,6 @@ print(make_counter.__code__.co_cellvars)
 
 The outer frame is discarded when `make_counter` returns; the cell survives because the function object `step` references it through `__closure__`. That is the whole mechanism of a closure.
 
----
-
 ## Late Binding: The Loop-of-Lambdas Bug
 
 A closure captures the **variable** (the cell), not the **value** at the time the inner function was defined. If the variable is rebound later, every closure sees the latest binding:
@@ -129,20 +130,20 @@ print([f() for f in callbacks])
 
 <div class="svgfig">
 <svg viewBox="0 0 820 250" width="820" role="img" aria-label="Late binding: three closures share one cell; the default-argument fix gives each its own value">
-<text x="20" y="24" class="th" style="fill:#fca5a5">late binding: three closures, ONE cell</text>
-<text x="440" y="24" class="th" style="fill:#4ade80">lambda i=i: i — one default per closure</text>
+<text x="20" y="24" class="th" style="fill:var(--c5)">late binding: three closures, ONE cell</text>
+<text x="440" y="24" class="th" style="fill:var(--c3)">lambda i=i: i — one default per closure</text>
 <rect x="20" y="44" width="150" height="34" rx="6" class="box"/><text x="95" y="61" text-anchor="middle" class="tm">callbacks[0]</text>
 <rect x="20" y="104" width="150" height="34" rx="6" class="box"/><text x="95" y="121" text-anchor="middle" class="tm">callbacks[1]</text>
 <rect x="20" y="164" width="150" height="34" rx="6" class="box"/><text x="95" y="181" text-anchor="middle" class="tm">callbacks[2]</text>
-<rect x="250" y="94" width="130" height="54" rx="8" fill="#2a1622" stroke="#f9a8d4" stroke-width="2"/><text x="315" y="113" text-anchor="middle" class="ts">cell for i</text><text x="315" y="134" text-anchor="middle" class="tm" style="fill:#f9a8d4">→ 2</text>
+<rect x="250" y="94" width="130" height="54" rx="8" fill="color-mix(in oklab,var(--c5) 15%,var(--surface))" stroke="var(--c5)" stroke-width="2"/><text x="315" y="113" text-anchor="middle" class="ts">cell for i</text><text x="315" y="134" text-anchor="middle" class="tm" style="fill:var(--c5)">→ 2</text>
 <path d="M170 61 C 210 61, 220 110, 250 112" class="ln warn"/><path d="M170 121 L250 121" class="ln warn"/><path d="M170 181 C 210 181, 220 132, 250 130" class="ln warn"/>
 <text x="20" y="228" class="ts">every call reads the cell after the loop → 2, 2, 2</text>
 <rect x="440" y="44" width="150" height="34" rx="6" class="box"/><text x="515" y="61" text-anchor="middle" class="tm">by_default[0]</text>
 <rect x="440" y="104" width="150" height="34" rx="6" class="box"/><text x="515" y="121" text-anchor="middle" class="tm">by_default[1]</text>
 <rect x="440" y="164" width="150" height="34" rx="6" class="box"/><text x="515" y="181" text-anchor="middle" class="tm">by_default[2]</text>
-<rect x="650" y="44" width="150" height="34" rx="6" fill="#12221a" stroke="#4ade80"/><text x="725" y="61" text-anchor="middle" class="tm">__defaults__ (0,)</text>
-<rect x="650" y="104" width="150" height="34" rx="6" fill="#12221a" stroke="#4ade80"/><text x="725" y="121" text-anchor="middle" class="tm">__defaults__ (1,)</text>
-<rect x="650" y="164" width="150" height="34" rx="6" fill="#12221a" stroke="#4ade80"/><text x="725" y="181" text-anchor="middle" class="tm">__defaults__ (2,)</text>
+<rect x="650" y="44" width="150" height="34" rx="6" fill="color-mix(in oklab,var(--c3) 15%,var(--surface))" stroke="var(--c3)"/><text x="725" y="61" text-anchor="middle" class="tm">__defaults__ (0,)</text>
+<rect x="650" y="104" width="150" height="34" rx="6" fill="color-mix(in oklab,var(--c3) 15%,var(--surface))" stroke="var(--c3)"/><text x="725" y="121" text-anchor="middle" class="tm">__defaults__ (1,)</text>
+<rect x="650" y="164" width="150" height="34" rx="6" fill="color-mix(in oklab,var(--c3) 15%,var(--surface))" stroke="var(--c3)"/><text x="725" y="181" text-anchor="middle" class="tm">__defaults__ (2,)</text>
 <path d="M590 61 L650 61" class="ln hot"/><path d="M590 121 L650 121" class="ln hot"/><path d="M590 181 L650 181" class="ln hot"/>
 <text x="440" y="228" class="ts">each function object keeps its own value → 0, 1, 2</text>
 </svg>
@@ -165,7 +166,7 @@ print([f() for f in by_default], [f() for f in by_factory], [f() for f in by_par
 
 The default-argument trick works because defaults are evaluated once when `def`/`lambda` executes ([Chapter 2](./02_objects_names_and_memory.md)). Its cost is that the callable now has an optional parameter a caller could override; `functools.partial` is explicit and introspectable, and is what you should reach for in library code. This bug shows up in ML code when registering hooks in a loop: `for name, m in model.named_modules(): m.register_forward_hook(lambda *a: log(name))` logs only the last module's name.
 
----
+<div class="lab" data-lab="late"></div>
 
 ## Comprehension Scope
 
@@ -194,8 +195,6 @@ if any((hit := v) > 10 for v in data):
 ```text
 first > 10: 12
 ```
-
----
 
 ## Class Bodies Are Not Enclosing Scopes
 
@@ -228,8 +227,6 @@ The outermost iterable of a comprehension is evaluated in the enclosing scope an
 
 The one magic name inside methods is `__class__`: if a method uses `super()` or `__class__`, the compiler creates an implicit closure cell holding the class being defined. That is how zero-argument `super()` finds its class ([Chapter 4](./04_the_data_model_and_attribute_lookup.md)).
 
----
-
 ## Globals, Builtins, and Shadowing
 
 `LOAD_GLOBAL` checks the module's `__dict__` and then `__builtins__`. A module-level name that shadows a builtin (`list = [...]`, `id = 3`, `input = ...`) silently changes every later use of that name in the module:
@@ -253,8 +250,6 @@ shadowed!
 
 Because the resolution happens at call time, monkeypatching a module global affects functions already defined in that module — the basis of `unittest.mock.patch("pkg.module.name")`, and the reason you must patch the name *where it is looked up*, not where it is defined ([Chapter 12](./12_introspection_ast_and_codegen.md)).
 
----
-
 ## `locals()`, `globals()`, and `exec`
 
 `globals()` returns the live module dict; writes take effect. Inside a function, `locals()` returns a dict **snapshot** of the fast-local array; writing to it has never rebound a real local. PEP 667 (3.13) made this precise: in a function `locals()` returns an independent snapshot each call, and `frame.f_locals` returns a *write-through proxy* — the mechanism debuggers use to change a variable.
@@ -274,8 +269,6 @@ print(f())
 
 Consequently, `exec("y = 2")` inside a function cannot create a local `y` that later code can read by plain name. Pass an explicit namespace dict to `exec` and read from it ([Chapter 12](./12_introspection_ast_and_codegen.md)).
 
----
-
 ## Key Takeaways
 
 - The compiler fixes each name's scope (local, cell, free, global) from the presence of bindings; runtime never searches for a local.
@@ -290,14 +283,10 @@ Consequently, `exec("y = 2")` inside a function cannot create a local `y` that l
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Language Reference §4.2 — Naming and binding | Python docs | docs.python.org/3/reference/executionmodel.html | The binding rule, class-scope exclusion, `global`/`nonlocal` |
-| PEP 227 — Statically Nested Scopes | Hylton, 2000 | peps.python.org/pep-0227 | Closures and free variables |
-| PEP 3104 — Access to Names in Outer Scopes | Yee, 2006 | peps.python.org/pep-3104 | `nonlocal` |
-| PEP 572 — Assignment Expressions | Angelico, Peters, van Rossum, 2018 | peps.python.org/pep-0572 | Walrus scope inside comprehensions |
-| PEP 709 — Inlined comprehensions | Meyer, 2023 | peps.python.org/pep-0709 | Comprehension inlining in 3.12, with class-scope semantics preserved |
-| PEP 667 — Consistent views of namespaces | Shannon, Galindo, 2021 | peps.python.org/pep-0667 | `locals()` snapshot vs `f_locals` proxy (3.13) |
-| `Python/symtable.c`, `Objects/cellobject.c` | CPython | github.com/python/cpython | Scope classification, cell objects |
-
----
-
-**Next:** [Chapter 4 — The Data Model & Attribute Lookup](./04_the_data_model_and_attribute_lookup.md) — names resolved, now attributes: the algorithm behind every `.`.
+| Language Reference §4.2 — Naming and binding | Python docs | [docs.python.org/3/reference/executionmodel.html](https://docs.python.org/3/reference/executionmodel.html) | The binding rule, class-scope exclusion, `global`/`nonlocal` |
+| PEP 227 — Statically Nested Scopes | Hylton, 2000 | [peps.python.org/pep-0227](https://peps.python.org/pep-0227) | Closures and free variables |
+| PEP 3104 — Access to Names in Outer Scopes | Yee, 2006 | [peps.python.org/pep-3104](https://peps.python.org/pep-3104) | `nonlocal` |
+| PEP 572 — Assignment Expressions | Angelico, Peters, van Rossum, 2018 | [peps.python.org/pep-0572](https://peps.python.org/pep-0572) | Walrus scope inside comprehensions |
+| PEP 709 — Inlined comprehensions | Meyer, 2023 | [peps.python.org/pep-0709](https://peps.python.org/pep-0709) | Comprehension inlining in 3.12, with class-scope semantics preserved |
+| PEP 667 — Consistent views of namespaces | Shannon, Galindo, 2021 | [peps.python.org/pep-0667](https://peps.python.org/pep-0667) | `locals()` snapshot vs `f_locals` proxy (3.13) |
+| `Python/symtable.c`, `Objects/cellobject.c` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Scope classification, cell objects |

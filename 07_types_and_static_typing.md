@@ -1,10 +1,15 @@
 ---
-title: "Chapter 7 — Types & Static Typing"
+title: "Saying what fits"
+tease: "finding the mistake before it runs"
+dek: "Notes in the code that say what goes in and what comes out. Python ignores them. A checker reads them and finds mistakes in lines nobody has run yet."
+ch: ":"
+quiz:
+  - { q: "What does this print?", c: "def f(x: int) -> str:\n    return x\nprint(f([1]))", o: "[1]", a: "Python does not check the hints. A type checker would have complained twice." }
+  - { q: "Why is a `list[Cat]` not a `list[Animal]`?", a: "Whoever has a list of animals may put a dog into it. Then your list of cats has a dog. A `Sequence`, which nobody can add to, would be fine." }
+  - { q: "What does a Protocol ask for?", a: "That certain methods are there. It does not care what the class is called or what it inherits from." }
+ten: "Toys for small children have holes in different shapes. The star does not go into the round hole, and you can see that without trying. Types are the shapes of a program. A checker walks through all the holes and says: here somebody will try to push a star into a circle."
+try: "Label three jars: only round things, only things that float, anything. Which jar is most useful for finding mistakes, and which for putting things away quickly?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 7 — Types & Static Typing
 
 > *"The interpreter ignores your annotations. The type checker ignores your runtime. Good typed Python satisfies both."*
 
@@ -36,8 +41,6 @@ Python is dynamically typed — every object carries its type at runtime ([Chapt
 </div>
 </div>
 
----
-
 ## Gradual Typing and `Any`
 
 | | |
@@ -52,8 +55,6 @@ Python is dynamically typed — every object carries its type at runtime ([Chapt
 | **Failure modes** | `Any` spreads silently: one `Any` return makes every downstream expression unchecked |
 
 `Any` and `object` are opposites in practice. `object` is the top type — everything is assignable *to* it, but you can do almost nothing *with* it without narrowing. `Any` turns the checker off for that value: everything is assignable to it and it is assignable to everything. Unannotated functions are implicitly `Any`-typed, which is why adding a checker to an untyped codebase reports few errors at first. `--strict` (mypy) or `strict` mode (pyright) is what makes the checker complain about implicit `Any`.
-
----
 
 ## Nominal and Structural Subtyping
 
@@ -89,8 +90,6 @@ print(run(Scale(), 3.0), isinstance(Scale(), SupportsForward))
 
 The standard library's `collections.abc` types (`Iterable`, `Sized`, `Mapping`) are ABCs that also behave structurally for `isinstance` via `__subclasshook__` ([Chapter 11](./11_metaclasses_and_class_creation.md)), and type checkers treat them structurally.
 
----
-
 ## Generics and PEP 695 Syntax
 
 A generic function or class is parameterised by type variables. PEP 695 (3.12+) declares them inline; the older `TypeVar` spelling is equivalent:
@@ -121,8 +120,6 @@ print(first([3, 4]), r.get("lr"), Batch.__value__)
 ```
 
 The checker infers `first([1, 2])` as `int`. Bounds and constraints: `def f[T: Number](x: T)` (upper bound) or `def f[T: (int, str)](x: T)` (one of a fixed set). PEP 696 (3.13+) adds defaults: `class Box[T = int]`.
-
----
 
 ## Variance, Derived
 
@@ -166,14 +163,14 @@ Animal
 <svg viewBox="0 0 820 300" width="820" role="img" aria-label="Variance: which way subtyping arrows point for list, Sequence and Callable">
 <text x="20" y="26" class="th">Dog ≤ Animal. Which way does the arrow go for the container?</text>
 <g>
-<rect x="20" y="50" width="240" height="210" rx="10" class="box"/><text x="140" y="76" text-anchor="middle" class="th" style="fill:#fca5a5">list[T] — invariant</text>
+<rect x="20" y="50" width="240" height="210" rx="10" class="box"/><text x="140" y="76" text-anchor="middle" class="th" style="fill:var(--c5)">list[T] — invariant</text>
 <rect x="60" y="100" width="160" height="34" rx="6" class="box"/><text x="140" y="117" text-anchor="middle" class="tm">list[Dog]</text>
 <rect x="60" y="190" width="160" height="34" rx="6" class="box"/><text x="140" y="207" text-anchor="middle" class="tm">list[Animal]</text>
-<text x="140" y="162" text-anchor="middle" class="t" style="fill:#fca5a5">✕  no arrow either way</text>
+<text x="140" y="162" text-anchor="middle" class="t" style="fill:var(--c5)">  no arrow either way</text>
 <text x="140" y="246" text-anchor="middle" class="ts">read AND write → no substitution</text>
 </g>
 <g>
-<rect x="290" y="50" width="240" height="210" rx="10" class="box"/><text x="410" y="76" text-anchor="middle" class="th" style="fill:#4ade80">Sequence[T] — covariant</text>
+<rect x="290" y="50" width="240" height="210" rx="10" class="box"/><text x="410" y="76" text-anchor="middle" class="th" style="fill:var(--c3)">Sequence[T] — covariant</text>
 <rect x="330" y="100" width="160" height="34" rx="6" class="box"/><text x="410" y="117" text-anchor="middle" class="tm">Sequence[Dog]</text>
 <rect x="330" y="190" width="160" height="34" rx="6" class="box"/><text x="410" y="207" text-anchor="middle" class="tm">Sequence[Animal]</text>
 <path d="M410 136 L410 184" class="ln hot" stroke-width="3"/><path d="M402 176 L410 188 L418 176" class="ln hot" stroke-width="3"/>
@@ -181,10 +178,10 @@ Animal
 <text x="410" y="246" text-anchor="middle" class="ts">read only → Dogs are Animals</text>
 </g>
 <g>
-<rect x="560" y="50" width="240" height="210" rx="10" class="box"/><text x="680" y="76" text-anchor="middle" class="th" style="fill:#c4b5fd">Callable[[T], None] — contra</text>
+<rect x="560" y="50" width="240" height="210" rx="10" class="box"/><text x="680" y="76" text-anchor="middle" class="th" style="fill:var(--c6)">Callable[[T], None] — contra</text>
 <rect x="590" y="100" width="180" height="34" rx="6" class="box"/><text x="680" y="117" text-anchor="middle" class="tm">Callable[[Animal], …]</text>
 <rect x="590" y="190" width="180" height="34" rx="6" class="box"/><text x="680" y="207" text-anchor="middle" class="tm">Callable[[Dog], …]</text>
-<path d="M680 136 L680 184" class="ln" stroke-width="3" style="stroke:#c4b5fd"/><path d="M672 176 L680 188 L688 176" class="ln" stroke-width="3" style="stroke:#c4b5fd"/>
+<path d="M680 136 L680 184" class="ln" stroke-width="3" style="stroke:var(--c6)"/><path d="M672 176 L680 188 L688 176" class="ln" stroke-width="3" style="stroke:var(--c6)"/>
 <text x="690" y="162" class="ts">arrow flips</text>
 <text x="680" y="246" text-anchor="middle" class="ts">a handler of any Animal handles Dogs</text>
 </g>
@@ -210,7 +207,7 @@ error: Argument 1 to "on_animal" has incompatible type "Callable[[Dog], None]"; 
 
 The practical rule: **annotate parameters with the most abstract read-only type you need** (`Sequence`, `Mapping`, `Iterable`) and return the concrete type. With PEP 695, a class's variance is **inferred** from how the type variable is used in its methods; with old-style `TypeVar` you declare `covariant=True`.
 
----
+<div class="lab" data-lab="variance"></div>
 
 ## Typing Callables and Decorators
 
@@ -244,8 +241,6 @@ rows for 'user 42'
 
 `typing.overload` declares multiple signatures for one implementation when the return type depends on argument types or literal values (`open(..., "rb")` → `BufferedReader`, `"r"` → `TextIOWrapper`). `Self` (PEP 673) types fluent methods so subclasses get the subclass back.
 
----
-
 ## Narrowing: `isinstance`, `TypeGuard`, `TypeIs`
 
 Checkers narrow a variable's type through control flow: after `if isinstance(x, str):`, `x` is `str` in that branch; after `if x is None: return`, `x` is non-optional below. User-defined narrowing functions extend this:
@@ -262,8 +257,6 @@ error: Narrowed type "list[str]" is not a subtype of input type "list[object]"  
 ```
 
 Take `Sequence[object]` (covariant) instead, or use `TypeGuard`.
-
----
 
 ## Annotations at Runtime
 
@@ -297,16 +290,12 @@ print(typing.get_type_hints(Cfg))
 
 On 3.14, PEP 563's future import still works but is no longer necessary for forward references; library code that reads annotations should use `annotationlib` rather than touching `__annotations__` directly.
 
----
-
 ## What the Checker Cannot See
 
 - **Dynamic attributes** — `setattr`, `__getattr__` proxies, attributes added by metaclasses. Plugins (the mypy Django/pydantic plugins) or `__getattr__` return annotations patch this.
 - **Metaprogramming that generates members** — `@dataclass` is special-cased by checkers; your own class decorator isn't. PEP 681's `@dataclass_transform` tells checkers "this decorator/base class behaves like dataclass" — attrs, pydantic and SQLAlchemy use it.
 - **Shapes and dtypes** — `torch.Tensor` is one type regardless of shape. `jaxtyping`-style annotations (`Float[Tensor, "batch dim"]`) are checked at runtime by a decorator, not by the static checker.
 - **`cast` and `# type: ignore`** — assertions to the checker, never verified. Keep them rare and commented.
-
----
 
 ## Key Takeaways
 
@@ -322,15 +311,11 @@ On 3.14, PEP 563's future import still works but is no longer necessary for forw
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| PEP 483 — The Theory of Type Hints | van Rossum, Levkivskyi, 2014 | peps.python.org/pep-0483 | Gradual typing, `Any`, variance |
-| PEP 484 — Type Hints | van Rossum, Lehtosalo, Langa, 2014 | peps.python.org/pep-0484 | The `typing` foundation |
-| PEP 544 — Protocols | Levkivskyi, Lehtosalo, Langa, 2017 | peps.python.org/pep-0544 | Structural subtyping |
-| PEP 612, 647, 673, 681, 695, 696, 742 | various, 2019–2024 | peps.python.org | `ParamSpec`, `TypeGuard`, `Self`, `dataclass_transform`, type-parameter syntax, defaults, `TypeIs` |
-| PEP 563, PEP 649, PEP 749 | Langa 2017; Hastings 2021; Zijlstra 2024 | peps.python.org | Postponed and deferred annotation evaluation |
-| Typing specification | Python typing council | typing.python.org/en/latest/spec | Normative rules shared by checkers |
-| *A Behavioral Notion of Subtyping* | Liskov, Wing, 1994 | doi.org/10.1145/197320.197383 | The substitution principle behind variance |
-| mypy 2.3 | mypy project | mypy.readthedocs.io | Checker outputs shown in this chapter |
-
----
-
-**Next:** [Chapter 8 — Concurrency & Parallelism](./08_concurrency_and_parallelism.md) — doing more than one thing at a time, and what the GIL actually prevents.
+| PEP 483 — The Theory of Type Hints | van Rossum, Levkivskyi, 2014 | [peps.python.org/pep-0483](https://peps.python.org/pep-0483) | Gradual typing, `Any`, variance |
+| PEP 484 — Type Hints | van Rossum, Lehtosalo, Langa, 2014 | [peps.python.org/pep-0484](https://peps.python.org/pep-0484) | The `typing` foundation |
+| PEP 544 — Protocols | Levkivskyi, Lehtosalo, Langa, 2017 | [peps.python.org/pep-0544](https://peps.python.org/pep-0544) | Structural subtyping |
+| PEP 612, 647, 673, 681, 695, 696, 742 | various, 2019–2024 | [peps.python.org](https://peps.python.org) | `ParamSpec`, `TypeGuard`, `Self`, `dataclass_transform`, type-parameter syntax, defaults, `TypeIs` |
+| PEP 563, PEP 649, PEP 749 | Langa 2017; Hastings 2021; Zijlstra 2024 | [peps.python.org](https://peps.python.org) | Postponed and deferred annotation evaluation |
+| Typing specification | Python typing council | [typing.python.org/en/latest/spec](https://typing.python.org/en/latest/spec) | Normative rules shared by checkers |
+| *A Behavioral Notion of Subtyping* | Liskov, Wing, 1994 | [doi.org/10.1145/197320.197383](https://doi.org/10.1145/197320.197383) | The substitution principle behind variance |
+| mypy 2.3 | mypy project | [mypy.readthedocs.io](https://mypy.readthedocs.io) | Checker outputs shown in this chapter |

@@ -1,0 +1,16 @@
+short: Programming
+brand: Programming
+key: prog
+math: true
+default_theme: day
+themes: [[day, Daylight], [sepia, Sepia], [night, Night], [signature, Fanfold], [blueprint, Blueprint], [phosphor, Phosphor], [amber, Amber], [neon, Neon]]
+fonts: "https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&family=Atkinson+Hyperlegible+Mono:ital,wght@0,200..800;1,200..800&family=Libertinus+Serif:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap"
+prose_a: Serif
+prose_b: Sans
+prev: Page before
+next: Page after
+ten_title: For a ten-year-old
+search_hint: "Search: closure, heap, why is it slow…"
+glossary_url: /appendix_a_glossary
+scripts: [/assets/js/pg-core.js, /assets/js/pg-labs-exec.js, /assets/js/pg-labs-algo.js, /assets/js/pg-labs-sys.js]
+colophon: "Set in Martian Mono, Libertinus Serif and Atkinson Hyperlegible. Every Python example was run with CPython 3.13, and the page shows what it printed."

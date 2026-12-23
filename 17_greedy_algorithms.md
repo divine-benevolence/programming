@@ -1,10 +1,15 @@
 ---
-title: "Chapter 17 — Greedy Algorithms"
+title: "Take the best one now"
+tease: "sometimes right, and then unbeatable"
+dek: "Take what looks best, never look back. It is the fastest way to solve a problem and the easiest way to be quietly wrong."
+ch: "G"
+quiz:
+  - { q: "What does this print?", c: "def pay(amount, coins=(25, 10, 1)):\n    out = []\n    for c in coins:\n        while amount >= c:\n            out.append(c); amount -= c\n    return out\nprint(pay(30))", o: "[25, 1, 1, 1, 1, 1]", a: "Greedy takes the 25 and is stuck with five ones. Three tens would do." }
+  - { q: "You believe that a greedy rule is right. What do you do first?", a: "Try to break it. Compare it with a program that tries everything, on small random cases. If it survives, look for a proof." }
+  - { q: "How does an exchange argument go?", a: "Take any best solution. Swap its first choice for the greedy one and show that it does not get worse. Repeat." }
+ten: "You want to watch as many short films as you can in one day. Good rule: always take the one that ends first. It is simple, and it is never wrong. But for packing a rucksack the simple rule “take the most valuable first” can go wrong. Greedy rules need somebody to prove them."
+try: "Coins of 1, 3 and 4. Pay 6 with as few as you can. If you grab the biggest first, you need three. Can you do it with two?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 17 — Greedy Algorithms
 
 > *"A greedy algorithm is a dynamic program that has proven it only ever needs one branch."*
 
@@ -36,8 +41,6 @@ A greedy algorithm builds a solution by repeatedly making the choice that looks 
 </div>
 </div>
 
----
-
 ## What Makes a Greedy Correct
 
 Two properties, mirroring DP's:
@@ -46,8 +49,6 @@ Two properties, mirroring DP's:
 2. **Optimal substructure.** After making the greedy choice, what remains is a smaller instance of the same problem, and an optimal solution to it combines with the greedy choice into an optimal solution overall.
 
 The standard proof technique for property 1 is the **exchange argument**: take any optimal solution $O$. If it doesn't contain the greedy choice $g$, show you can swap some element of $O$ for $g$ without making it worse. Then an optimal solution containing $g$ exists.
-
----
 
 ## Interval Scheduling: Earliest Finish Time
 
@@ -105,8 +106,6 @@ Why the plausible alternatives fail — each has a three-interval counterexample
 
 The **weighted** version (each interval has a value; maximise total value) breaks the exchange argument — a short early interval may be worth little. It becomes a prefix DP: sort by finish, $\mathrm{dp}[i] = \max(\mathrm{dp}[i-1],\ v_i + \mathrm{dp}[p(i)])$ where $p(i)$ is the last interval compatible with $i$, found by `bisect`.
 
----
-
 ## Huffman Coding
 
 | | |
@@ -147,8 +146,6 @@ print(dict(sorted(codes.items())), avg)
 
 2.24 bits per symbol versus 3 for a fixed-length code over six symbols — and within 1 bit of the entropy, as Shannon's source coding theorem guarantees for Huffman codes. The same frequency-merging idea, applied to *pairs of tokens* rather than to code trees, is the greedy heart of **byte-pair encoding** tokenizers: repeatedly merge the most frequent adjacent pair. BPE has no optimality guarantee for its objective — it is a greedy heuristic, which is one reason alternatives like unigram LM tokenization exist.
 
----
-
 ## Fractional vs 0/1 Knapsack
 
 The fractional knapsack (items divisible) has a provably correct greedy: take items in decreasing value-per-weight order, splitting the last. The exchange argument works because you can trade an infinitesimal amount of a low-density item for the same weight of a higher-density one. In the **0/1** knapsack that trade is not available, and the same greedy fails:
@@ -186,8 +183,6 @@ print(fractional_knapsack(items, 50), greedy_01(items, 50), exact_01(items, 50))
 ```
 
 Greedy-by-density takes items 1 and 2 (value 160) and has no room for item 3; the optimum is items 2 and 3 (220). The fractional optimum, 240, is an upper bound on the 0/1 optimum — which is exactly how branch-and-bound solvers prune: the greedy fractional relaxation bounds each subtree.
-
----
 
 ## Coin Systems: When Greedy Change-Making Works
 
@@ -227,7 +222,7 @@ for system in ([1, 5, 10, 25], [1, 5, 6, 9], [1, 3, 4], [1, 2, 5, 10, 20, 50, 10
 
 {1, 3, 4} fails at 6 (greedy 4 + 1 + 1, optimal 3 + 3); the US and euro-style systems are canonical. This is the general method in miniature: **prove the greedy, or search for a counterexample against an exact algorithm** — and the search is usually five minutes of code.
 
----
+<div class="lab" data-lab="greedy"></div>
 
 ## Counterexample Hunting as a Habit
 
@@ -273,8 +268,6 @@ print(hunt(greedy_pick, exact_pick, lambda r: ([r.randint(1, 9) for _ in range(r
 
 On `[5, 9, 6]` the greedy grabs 9, which blocks both neighbours, and cannot complete a pair at all (`None`), while 5 + 6 = 11 is optimal. A greedy that "feels" right fails on a three-element input. The exact method is the independent-set tree DP of [Chapter 16](./16_dynamic_programming_patterns.md), specialised to a path, with a count dimension for $k$.
 
----
-
 ## Greedy Algorithms Elsewhere in This Book
 
 | Algorithm | Greedy choice | Proof idea | Chapter |
@@ -285,8 +278,6 @@ On `[5, 9, 6]` the greedy grabs 9, which blocks both neighbours, and cannot comp
 | **Interval scheduling** | earliest finish | exchange with the first optimal interval | this chapter |
 | **BPE tokenization** | merge the most frequent pair | none — heuristic | this chapter |
 | **Beam search** | keep the top-$k$ prefixes | none — heuristic | [16](./16_dynamic_programming_patterns.md) |
-
----
 
 ## Key Takeaways
 
@@ -303,11 +294,7 @@ On `[5, 9, 6]` the greedy grabs 9, which blocks both neighbours, and cannot comp
 |--------|--------------------|------|--------------------------------|
 | *Algorithm Design*, ch. 4 | Kleinberg, Tardos, 2005 | Pearson | Interval scheduling, exchange arguments, "greedy stays ahead" |
 | *Introduction to Algorithms*, 4th ed., ch. 15 | Cormen et al., 2022 | MIT Press | Activity selection, Huffman codes, fractional knapsack |
-| "A Method for the Construction of Minimum-Redundancy Codes" | Huffman, 1952 | doi.org/10.1109/JRPROC.1952.273898 | Huffman coding |
-| "Optimal bounds for the change-making problem" | Kozen, Zaks, 1994 | doi.org/10.1016/0304-3975(94)90195-3 | The counterexample bound $c_{k-1} + c_k$ |
-| "Neural Machine Translation of Rare Words with Subword Units" | Sennrich, Haddow, Birch, 2016 | arXiv:1508.07909 | BPE as greedy pair merging |
-| `heapq` docs | Python docs | docs.python.org/3/library/heapq.html | Tie-breaking with a counter in priority tuples |
-
----
-
-**Next:** [Chapter 18 — Graph Algorithms](./18_graph_algorithms.md) — the structures where greedy, DP and search meet.
+| "A Method for the Construction of Minimum-Redundancy Codes" | Huffman, 1952 | [doi.org/10.1109/JRPROC.1952.273898](https://doi.org/10.1109/JRPROC.1952.273898) | Huffman coding |
+| "Optimal bounds for the change-making problem" | Kozen, Zaks, 1994 | [doi.org/10.1016/0304-3975(94)90195-3](https://doi.org/10.1016/0304-3975(94)90195-3) | The counterexample bound $c_{k-1} + c_k$ |
+| "Neural Machine Translation of Rare Words with Subword Units" | Sennrich, Haddow, Birch, 2016 | [arXiv:1508.07909](https://arxiv.org/abs/1508.07909) | BPE as greedy pair merging |
+| `heapq` docs | Python docs | [docs.python.org/3/library/heapq.html](https://docs.python.org/3/library/heapq.html) | Tie-breaking with a counter in priority tuples |

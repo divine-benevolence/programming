@@ -1,10 +1,15 @@
 ---
-title: "Chapter 10 — Descriptors"
+title: "Things that answer for a name"
+tease: "what property really is"
+dek: "An object in a class can step in when somebody reads or writes an attribute. Methods, property and the fields of a database library all work this way."
+ch: "d"
+quiz:
+  - { q: "What does this print?", c: "class A:\n    @property\n    def x(self): return 1\na = A()\na.__dict__['x'] = 2\nprint(a.x)", o: "1", a: "A property has a `__set__`, so the class is asked before the pocket of the object." }
+  - { q: "What does this print?", c: "class A:\n    def f(self): pass\na = A()\nprint(a.f is a.f, a.f == a.f)", o: "False True", a: "Every read makes a new bound method. The two are equal, but not the same thing." }
+  - { q: "How does `cached_property` manage to be asked only once?", a: "It has no `__set__`. After the first read it puts the value into the object’s dict, and from then on that is found first." }
+ten: "Think of a letterbox with a small guard inside. You push in a letter; the guard looks at it and may say: no, this one is for next door. From outside it looks like an ordinary box. In Python you can put such a guard behind any name of a class."
+try: "Put a sibling behind a curtain with a bag of sweets. Whoever wants one must reach through the curtain and say how many. The person behind it decides what really comes back."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 10 — Descriptors
 
 > *"A method is a function that knows how to bind itself. That 'knowing how' is the descriptor protocol."*
 
@@ -33,8 +38,6 @@ A descriptor is an object, stored as a **class** attribute, whose type defines `
   </div>
 </div>
 </div>
-
----
 
 ## The Protocol
 
@@ -74,8 +77,6 @@ __get__(obj=instance, objtype=C)
 
 `__set_name__` is called by `type.__new__` for every attribute in the class namespace that defines it ([Chapter 11](./11_metaclasses_and_class_creation.md)) — which is how a descriptor learns the attribute name it was assigned to, without repeating it (`x = Field("x")` was the pre-3.6 idiom).
 
----
-
 ## How Functions Become Methods
 
 Functions are non-data descriptors. `function.__get__(obj, type)` returns a **bound method**: a tiny object holding `__func__` and `__self__` whose call prepends `__self__` to the arguments.
@@ -84,13 +85,13 @@ Functions are non-data descriptors. `function.__get__(obj, type)` returns a **bo
 <svg viewBox="0 0 820 190" width="820" role="img" aria-label="n.forward(5): function.__get__ builds a bound method that prepends n">
 <rect x="20" y="60" width="130" height="44" rx="8" class="box"/><text x="85" y="82" text-anchor="middle" class="tm">n.forward</text>
 <path d="M150 82 L218 82" class="ln hot"/><path d="M210 76 L220 82 L210 88" class="ln hot"/>
-<rect x="222" y="40" width="250" height="84" rx="8" fill="#1e1830" stroke="#c4b5fd" stroke-width="1.6"/>
-<text x="347" y="62" text-anchor="middle" class="t" style="fill:#c4b5fd">Net.__dict__['forward']</text>
+<rect x="222" y="40" width="250" height="84" rx="8" fill="color-mix(in oklab,var(--c6) 15%,var(--surface))" stroke="var(--c6)" stroke-width="1.6"/>
+<text x="347" y="62" text-anchor="middle" class="t" style="fill:var(--c6)">Net.__dict__['forward']</text>
 <text x="347" y="86" text-anchor="middle" class="tm">function.__get__(n, Net)</text>
 <text x="347" y="110" text-anchor="middle" class="ts">non-data descriptor, step 4 of lookup</text>
 <path d="M472 82 L540 82" class="ln hot"/><path d="M532 76 L542 82 L532 88" class="ln hot"/>
-<rect x="544" y="34" width="256" height="96" rx="8" fill="#12221a" stroke="#4ade80" stroke-width="1.6"/>
-<text x="672" y="56" text-anchor="middle" class="t" style="fill:#4ade80">bound method</text>
+<rect x="544" y="34" width="256" height="96" rx="8" fill="color-mix(in oklab,var(--c3) 15%,var(--surface))" stroke="var(--c3)" stroke-width="1.6"/>
+<text x="672" y="56" text-anchor="middle" class="t" style="fill:var(--c3)">bound method</text>
 <text x="560" y="82" class="tm">__func__ = forward</text>
 <text x="560" y="106" class="tm">__self__ = n</text>
 <text x="420" y="164" text-anchor="middle" class="ts">calling it: method(5)  →  forward(n, 5)   ·   a new bound-method object per access (n.forward is n.forward → False)</text>
@@ -193,8 +194,6 @@ ValueError: below absolute zero
 
 Two details from the real implementations. `property.setter` returns a **new** property object (properties are immutable), which is why the setter must reuse the getter's name — otherwise you'd bind the new property to a different attribute. And `Property` defines `__set__` even with no setter: that is what makes a read-only property a *data* descriptor that the instance dict cannot shadow.
 
----
-
 ## Data vs Non-Data: Why It Matters
 
 | | Data descriptor | Non-data descriptor |
@@ -242,7 +241,7 @@ computing stats once
 
 The 3.12 change is a good example of descriptor design trade-offs: the original implementation held one lock **per descriptor** — shared across all instances — so concurrent access to *different* instances serialized. It was removed rather than fixed; if you need exactly-once computation under threads, add your own lock.
 
----
+<div class="lab" data-lab="guard"></div>
 
 ## `__slots__` Are Descriptors
 
@@ -266,8 +265,6 @@ AttributeError: 'P' object has no attribute 'z' and no __dict__ for setting new 
 ```
 
 The member descriptor's `__get__`/`__set__` read and write a pointer at a fixed offset — the data-descriptor path, specialized in 3.11+ as `LOAD_ATTR_SLOT`, which is why slots measured the same speed as a dict attribute in [Chapter 4](./04_the_data_model_and_attribute_lookup.md).
-
----
 
 ## Building a Validated-Field Framework
 
@@ -340,8 +337,6 @@ Design decisions worth copying:
 
 This is the skeleton of Django model fields, SQLAlchemy's `InstrumentedAttribute`, attrs validators and the pydantic v1 field model. pydantic v2 moved validation into compiled Rust (`pydantic-core`) and runs it in the generated `__init__`, trading the per-assignment hook for speed — validation on assignment is opt-in (`validate_assignment=True`).
 
----
-
 ## Key Takeaways
 
 - A descriptor is a class attribute whose type defines `__get__`/`__set__`/`__delete__`; attribute lookup calls these instead of returning the object.
@@ -356,15 +351,11 @@ This is the skeleton of Django model fields, SQLAlchemy's `InstrumentedAttribute
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Descriptor HowTo Guide | Hettinger, Python docs | docs.python.org/3/howto/descriptor.html | Pure-Python `property`, `classmethod`, `staticmethod`, method binding |
-| Language Reference §3.3.2 — Customizing attribute access | Python docs | docs.python.org/3/reference/datamodel.html | Descriptor invocation rules, `__slots__` |
-| PEP 252 — Making Types Look More Like Classes | van Rossum, 2001 | peps.python.org/pep-0252 | Origin of descriptors |
-| PEP 487 — Simpler customisation of class creation | Teichmann, 2016 | peps.python.org/pep-0487 | `__set_name__` |
-| `Lib/functools.py` (`cached_property`), What's New 3.12 | CPython | github.com/python/cpython | Non-data caching, lock removal |
-| `Objects/descrobject.c`, `Objects/funcobject.c` | CPython | github.com/python/cpython | Member descriptors, `func_descr_get` |
-| pydantic v2 docs — Validators / `validate_assignment` | pydantic, 2024 | docs.pydantic.dev | How a production library moved away from per-assignment descriptors |
+| Descriptor HowTo Guide | Hettinger, Python docs | [docs.python.org/3/howto/descriptor.html](https://docs.python.org/3/howto/descriptor.html) | Pure-Python `property`, `classmethod`, `staticmethod`, method binding |
+| Language Reference §3.3.2 — Customizing attribute access | Python docs | [docs.python.org/3/reference/datamodel.html](https://docs.python.org/3/reference/datamodel.html) | Descriptor invocation rules, `__slots__` |
+| PEP 252 — Making Types Look More Like Classes | van Rossum, 2001 | [peps.python.org/pep-0252](https://peps.python.org/pep-0252) | Origin of descriptors |
+| PEP 487 — Simpler customisation of class creation | Teichmann, 2016 | [peps.python.org/pep-0487](https://peps.python.org/pep-0487) | `__set_name__` |
+| `Lib/functools.py` (`cached_property`), What's New 3.12 | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Non-data caching, lock removal |
+| `Objects/descrobject.c`, `Objects/funcobject.c` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Member descriptors, `func_descr_get` |
+| pydantic v2 docs — Validators / `validate_assignment` | pydantic, 2024 | [docs.pydantic.dev](https://docs.pydantic.dev) | How a production library moved away from per-assignment descriptors |
 | `bench/attribute_access.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | Descriptor and property costs |
-
----
-
-**Next:** [Chapter 11 — Metaclasses & Class Creation](./11_metaclasses_and_class_creation.md) — who calls `__set_name__`, and what happens between `class` and the finished class object.

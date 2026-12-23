@@ -1,18 +1,17 @@
 ---
-title: "Appendix E — Bibliography"
+title: "Books and a reading order"
+tease: "what to read next"
+dek: "The books, papers and source files behind this guide, with a sentence on what each is good for."
+ch: '"'
+ten: "These are the people who worked it out. If a chapter made you curious, one of these books goes further."
+try: "Pick one title you do not understand. Look up only that one word."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Appendix E — Bibliography
 
 > *"Read the source. Then read the PEP that explains why the source looks like that."*
 
 ## Overview
 
 The full reading list behind the book, grouped by theme, with a one-line note on why each source matters. Chapter-level `## References` tables cite the specific sections used; this appendix is for reading further. A suggested order for someone starting out closes the page.
-
----
 
 ## Books
 
@@ -74,7 +73,7 @@ The full reading list behind the book, grouped by theme, with a one-line note on
 | "A Behavioral Notion of Subtyping" | Liskov, Wing, 1994 | 7 |
 | *Dynamic Programming* (book) | Bellman, 1957 | 15 |
 | "A Dynamic Programming Approach to Sequencing Problems" | Held, Karp, 1962 | 16 |
-| "Error bounds for convolutional codes…" (Viterbi algorithm) | Viterbi, 1967 | 16 |
+| "Error bounds for convolutional codes and an asymptotically optimum decoding algorithm" (Viterbi algorithm) | Viterbi, 1967 | 16 |
 | "A Tutorial on Hidden Markov Models" | Rabiner, 1989 | 16 |
 | "Connectionist Temporal Classification" | Graves et al., 2006 | 16 |
 | "Dynamic programming algorithm optimization for spoken word recognition" | Sakoe, Chiba, 1978 | 16 |
@@ -97,8 +96,6 @@ The full reading list behind the book, grouped by theme, with a one-line note on
 - **Typing specification** at typing.python.org — the normative rules shared by type checkers.
 - **TorchDynamo deep dive** (PyTorch docs) — PEP 523 in production.
 
----
-
 ## Suggested Reading Order
 
 1. *Fluent Python*, Parts I–III (data model, functions as objects, classes) alongside Chapters 1–5 of this book.
@@ -108,6 +105,3 @@ The full reading list behind the book, grouped by theme, with a one-line note on
 5. The `Objects/dictobject.c` header comment and `Objects/listsort.txt` — short, and they explain Chapter 19 better than any book.
 6. *High Performance Python* with Chapters 21–22, then the [Vectorization](https://github.com/divine-benevolence/vectorization) volume.
 
----
-
-**Back to:** [Table of Contents](./README.md)

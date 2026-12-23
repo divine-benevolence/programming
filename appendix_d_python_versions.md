@@ -1,18 +1,17 @@
 ---
-title: "Appendix D — Python Version Matrix"
+title: "Which Python has what"
+tease: "3.8 to 3.15"
+dek: "Which feature came with which version, so that you know what you may use."
+ch: '`'
+ten: "Python gets a birthday present every October. If your friend has last year’s Python, some of your toys will not work there. This list says since when each toy exists."
+try: "Ask your computer: python3 --version. Then find the newest thing in the list that you can use."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Appendix D — Python Version Matrix
 
 > *"Python changes every October. This table is the list of things that changed under this book's feet."*
 
 ## Overview
 
 Every version-gated feature mentioned in the book, by the release that introduced it, with the PEP and the chapter that uses it. The book's baseline is **3.12**; features from 3.13 onward are tagged inline in the chapters. Release dates: 3.8 (Oct 2019), 3.9 (Oct 2020), 3.10 (Oct 2021), 3.11 (Oct 2022), 3.12 (Oct 2023), 3.13 (Oct 2024), 3.14 (Oct 2025), 3.15 (Oct 9, 2026).
-
----
 
 ## Timeline
 
@@ -26,7 +25,7 @@ Every version-gated feature mentioned in the book, by the release that introduce
   <div class="timeline-item"><div class="timeline-year">3.15</div><div class="timeline-title">Lazy imports</div><div class="timeline-desc">PEP 810; <code>frozendict</code> (PEP 814); <code>profiling</code> package (PEP 799); UTF-8 mode default; free-threaded stable ABI</div></div>
 </div>
 
----
+<div class="lab" data-lab="version"></div>
 
 ## Feature Matrix
 
@@ -86,8 +85,6 @@ Every version-gated feature mentioned in the book, by the release that introduce
 | Stable ABI for free-threaded builds | 3.15 | — | [8](./08_concurrency_and_parallelism.md), [22](./22_beyond_python.md) |
 | UTF-8 mode on by default | 3.15 | 686 | — |
 
----
-
 ## Behaviour That Changed
 
 | Behaviour | Before | After | Chapter |
@@ -99,7 +96,3 @@ Every version-gated feature mentioned in the book, by the release that introduce
 | Bytecode | — | changes every release; read with `dis` on the version you run | [1](./01_from_source_to_bytecode.md) |
 
 Exact object sizes (`sys.getsizeof`) are build-specific; [Chapter 2](./02_objects_names_and_memory.md)'s figures were measured on 3.13 (and `int` sizes confirmed identical on 3.11 and 3.12).
-
----
-
-**Next:** [Appendix E — Bibliography](./appendix_e_bibliography.md) — what to read next, and in what order.

@@ -1,10 +1,15 @@
 ---
-title: "Chapter 6 — Functional Programming"
+title: "Functions that leave no traces"
+tease: "same question, same answer"
+dek: "A function that changes nothing and depends on nothing but its inputs can be tested, cached, moved and repeated without a thought."
+ch: "f"
+quiz:
+  - { q: "What does this print?", c: "from functools import reduce\nprint(reduce(lambda a, b: a - b, [10, 3, 2]))", o: "5", a: "From the left: (10 − 3) − 2." }
+  - { q: "What does this print?", c: "match (0, 5):\n    case (x, 0): print('on the x axis', x)\n    case (0, y): print('on the y axis', y)\n    case _: print('elsewhere')", o: "on the y axis 5", a: "The first pattern wants a 0 in second place. The second fits and gives 5 the name y." }
+  - { q: "Why may you cache a pure function and not any other?", a: "Its answer depends only on what goes in, and nothing else happens. So an old answer is as good as a new one." }
+ten: "Some machines are honest: put in two and three, get five, every day of the week. Others remember. They give five today and six tomorrow, because somebody pressed something in between. The honest ones are much easier to build with, because you never have to ask what happened before."
+try: "Is your toaster honest? The same bread, the same setting, twice in a row. Is the second slice darker? Then it remembers: it is still warm."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 6 — Functional Programming
 
 > *"Python is not a functional language. It is a language in which you can write functions that behave."*
 
@@ -35,8 +40,6 @@ Functional programming is a discipline more than a feature set: functions are va
   </div>
 </div>
 </div>
-
----
 
 ## Functions Are Values
 
@@ -75,8 +78,6 @@ vit
 
 `map(lambda x: x * 2, xs)` is strictly worse than `[x * 2 for x in xs]`: same cost plus a function call per element, and harder to read.
 
----
-
 ## Purity and Referential Transparency
 
 A **pure function** returns a value determined only by its arguments and has no observable side effects (no mutation of arguments or globals, no I/O). An expression is **referentially transparent** if it can be replaced by its value without changing the program. Purity buys three concrete things:
@@ -113,7 +114,7 @@ State(step=4, lr=0.05, best=0.6)
 
 `dataclasses.replace` returns a modified copy — the standard way to "update" an immutable record. `frozen=True` makes assignment raise `FrozenInstanceError`; it is shallow: a frozen dataclass holding a list still has a mutable list.
 
----
+<div class="lab" data-lab="honest"></div>
 
 ## `functools`: The Functional Toolkit
 
@@ -219,8 +220,6 @@ print(to_device({"x": [FakeTensor(), FakeTensor()], "step": 3}, "cuda"))
 
 PyTorch's `torch.utils._pytree` solves the same problem — mapping over nested containers — with a registry of flatten/unflatten functions, the same idea as JAX's pytrees below.
 
----
-
 ## Structural Pattern Matching
 
 | | |
@@ -299,7 +298,7 @@ print(describe("blue"))
 captured 'blue'
 ```
 
----
+<div class="lab" data-lab="match"></div>
 
 ## Recursion Without Tail Calls
 
@@ -331,8 +330,6 @@ RecursionError: maximum recursion depth exceeded
 - Recursion over a list or a linked chain of length $n$ is a bug waiting for large $n$. Convert to a loop, or to an explicit stack for tree/graph traversal ([Chapter 18](./18_graph_algorithms.md)).
 - Raising `sys.setrecursionlimit` trades a `RecursionError` for a possible segfault when the C stack overflows; it is acceptable for memoized DP of known depth, not as a general fix. Note also `xs[1:]` copies — this `length` is $\Theta(n^2)$ even before the stack problem.
 
----
-
 ## Immutability in a Mutable Language
 
 | Type | Immutable? | Hashable? | Choose this when |
@@ -345,8 +342,6 @@ RecursionError: maximum recursion depth exceeded
 | **`frozendict`** (3.15+, PEP 814) | yes | if values are | immutable mappings as keys or defaults |
 
 Immutability's practical payoff in Python is less about "safety" and more about **hashability**: only hashable values can be dict keys, set members, or `functools.cache` arguments. Converting a list argument to a tuple at a cache boundary is the everyday functional move.
-
----
 
 ## Functional Style in ML: JAX
 
@@ -376,8 +371,6 @@ print(grad_fn(w, x, y))
 
 PyTorch's `torch.func` (`grad`, `vmap`, `functional_call`) brings the same model to PyTorch, and requires the same discipline. The [JAX Essentials](https://github.com/divine-benevolence/jax-essentials) volume covers this in depth.
 
----
-
 ## Key Takeaways
 
 - Functions are values; most higher-order Python is `key=` arguments, and `operator.itemgetter`/`attrgetter` are the fast, readable key functions.
@@ -393,15 +386,11 @@ PyTorch's `torch.func` (`grad`, `vmap`, `functional_call`) brings the same model
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| Functional Programming HOWTO | Kuchling, Python docs | docs.python.org/3/howto/functional.html | Iterators, `functools`, `operator` in a functional style |
-| PEP 443 — Single-dispatch generic functions | Langa, 2013 | peps.python.org/pep-0443 | `singledispatch` semantics |
-| PEP 814 — frozendict | Python, 2025 | peps.python.org/pep-0814 | Built-in immutable mapping (3.15) |
-| PEP 634, PEP 635, PEP 636 — Structural Pattern Matching | Bucher, van Rossum et al., 2020 | peps.python.org/pep-0634 | Pattern semantics, `__match_args__`, capture vs value patterns |
-| "Tail Recursion Elimination" | van Rossum, 2009 | neopythonic.blogspot.com/2009/04/tail-recursion-elimination.html | Why CPython has no TCO |
-| *Boundaries* (functional core, imperative shell) | Bernhardt, 2012 | destroyallsoftware.com/talks/boundaries | The architecture pattern |
-| JAX — The Sharp Bits; Pytrees | Google / JAX docs | docs.jax.dev | Purity requirements under tracing; pytrees |
-| `Lib/functools.py`, `Modules/_functoolsmodule.c` | CPython | github.com/python/cpython | `partial`, `reduce`, `singledispatch` |
-
----
-
-**Next:** [Chapter 7 — Types & Static Typing](./07_types_and_static_typing.md) — describing what functions accept and return, precisely enough for a machine to check.
+| Functional Programming HOWTO | Kuchling, Python docs | [docs.python.org/3/howto/functional.html](https://docs.python.org/3/howto/functional.html) | Iterators, `functools`, `operator` in a functional style |
+| PEP 443 — Single-dispatch generic functions | Langa, 2013 | [peps.python.org/pep-0443](https://peps.python.org/pep-0443) | `singledispatch` semantics |
+| PEP 814 — frozendict | Python, 2025 | [peps.python.org/pep-0814](https://peps.python.org/pep-0814) | Built-in immutable mapping (3.15) |
+| PEP 634, PEP 635, PEP 636 — Structural Pattern Matching | Bucher, van Rossum et al., 2020 | [peps.python.org/pep-0634](https://peps.python.org/pep-0634) | Pattern semantics, `__match_args__`, capture vs value patterns |
+| "Tail Recursion Elimination" | van Rossum, 2009 | [neopythonic.blogspot.com/2009/04/tail-recursion-elimination.html](https://neopythonic.blogspot.com/2009/04/tail-recursion-elimination.html) | Why CPython has no TCO |
+| *Boundaries* (functional core, imperative shell) | Bernhardt, 2012 | [destroyallsoftware.com/talks/boundaries](https://destroyallsoftware.com/talks/boundaries) | The architecture pattern |
+| JAX — The Sharp Bits; Pytrees | Google / JAX docs | [docs.jax.dev](https://docs.jax.dev) | Purity requirements under tracing; pytrees |
+| `Lib/functools.py`, `Modules/_functoolsmodule.c` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | `partial`, `reduce`, `singledispatch` |

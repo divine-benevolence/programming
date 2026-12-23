@@ -1,10 +1,15 @@
 ---
-title: "Chapter 8 — Concurrency & Parallelism"
+title: "Many things at once"
+tease: "waiting is not working"
+dek: "If your program waits, let it do something else meanwhile. If it calculates, give it more cores. The two need different tools."
+ch: ";"
+quiz:
+  - { q: "A million sums on four threads take as long as on one. Why?", a: "In the usual build only one thread at a time runs Python code. Use processes, or a library that lets go of the lock while it computes." }
+  - { q: "What does this print?", c: "import asyncio\nasync def say(x):\n    print(x)\nasync def main():\n    say('one')\n    await say('two')\nimport warnings; warnings.simplefilter('ignore')\nasyncio.run(main())", o: "two", a: "Calling a coroutine only makes it. Without await it never runs." }
+  - { q: "Is `x += 1` safe between threads, because of the GIL?", a: "Do not count on it. It is a read, a sum and a write, and another thread may come in between. Use a lock." }
+ten: "One cook can boil water, bake bread and roast potatoes at the same time, because most of the time is waiting. But one cook cannot chop onions twice at once. For that you need a second cook. And if both reach for the same spoon, somebody has to go first."
+try: "Lay the table while the kettle boils. Then try to write your name with your left and right hand at the same time. One is waiting, the other is work."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 8 — Concurrency & Parallelism
 
 > *"Concurrency is about dealing with lots of things at once. Parallelism is about doing lots of things at once." — Rob Pike*
 
@@ -21,8 +26,6 @@ Concurrency is a property of program structure — several tasks in progress, in
   <div class="diagram-card orange"><div class="card-title">Free-threaded</div><div class="card-desc">3.13t/3.14t: threads that run bytecode in parallel · shared memory · you need locks</div></div>
 </div>
 </div>
-
----
 
 ## What the GIL Is
 
@@ -42,8 +45,6 @@ The GIL exists because CPython's memory management — reference counts on every
 1. **The GIL is released during blocking I/O** (`socket.recv`, `file.read`, `time.sleep`) and by C extensions during long computations. NumPy releases it inside most array operations; PyTorch releases it around kernel launches and many CPU ops; `hashlib` and `zlib` release it for large buffers. So threads *do* parallelise when the heavy work happens in such code.
 2. **It is held while running Python bytecode**, so a loop written in Python can't use more than one core from threads.
 
----
-
 ## Measured: Threads vs Processes
 
 From `bench/concurrency.py` (CPython 3.13.18 GIL build, 4 vCPU Xeon @ 2.1 GHz, 8 jobs on 4 workers):
@@ -55,7 +56,7 @@ From `bench/concurrency.py` (CPython 3.13.18 GIL build, 4 vCPU Xeon @ 2.1 GHz, 8
 
 Threads give *no* speedup on the CPU-bound job — the GIL serialises the bytecode — and a near-ideal 4× on the I/O-bound job, because sleeping threads release it. Processes give 2.6× on CPU-bound work with 4 workers (not 4×: process start-up and pickling results cost time, and 4 vCPUs in a container are not 4 dedicated cores) and match threads on I/O, at a higher memory and start-up cost.
 
-<div class="fig"><img src="assets/images/concurrency.svg" alt="Grouped bar chart: CPU-bound job takes 0.66 s serial, 0.65 s with threads, 0.25 s with processes; I/O-bound takes 0.40, 0.10 and 0.11 s"><div class="figcap">Generated from <code>bench/concurrency.py</code>.</div></div>
+<div class="fig"><div role="img" aria-label="Grouped bar chart: CPU-bound job takes 0.66 s serial, 0.65 s with threads, 0.25 s with processes; I/O-bound takes 0.40, 0.10 and 0.11 s">{% include figs/concurrency.svg %}</div><div class="figcap">Generated from <code>bench/concurrency.py</code>.</div></div>
 
 The model below shows *why*. Each row is a thread or process; each column is one switch interval. Pick a workload and an execution strategy and watch where the time goes — red is time spent ready to run but waiting for the GIL:
 
@@ -102,8 +103,6 @@ job 0 -> 0
 `as_completed` yields futures in completion order; the exception raised inside a worker is re-raised by `.result()`. A future nobody calls `.result()` on swallows its exception silently — always collect results.
 
 **Process start methods.** On Linux the default was `fork` (copy the parent's memory) until 3.14, which made it `forkserver`; macOS and Windows use `spawn`. `fork` after CUDA initialisation or after starting threads is unsafe (child processes inherit locks in unknown states), which is why PyTorch recommends `spawn` for multi-GPU work. Under `spawn`, the worker re-imports your module, so process-pool code must sit under `if __name__ == "__main__":`.
-
----
 
 ## Race Conditions the GIL Doesn't Prevent
 
@@ -168,8 +167,6 @@ print(balance)
 
 **Shared state is the problem, not threads.** The structural fixes are, in order of preference: don't share (each worker owns its data, results come back through futures); share immutable data; communicate through a `queue.Queue` (thread-safe by design); and only then lock.
 
----
-
 ## asyncio: Many Waits, One Thread
 
 `asyncio` runs thousands of concurrent I/O-bound tasks on one thread, switching only at `await` ([Chapter 5](./05_iterators_generators_and_coroutines.md)). There are no preemptive switches, so no data race can occur between two `await`s — but the whole loop blocks if any coroutine computes or calls a blocking function.
@@ -198,8 +195,6 @@ print(asyncio.run(main()))
 One hundred 50 ms waits finish in about 50 ms total. Threads would achieve the same with 100 OS threads (each with its own stack, default 8 MB of reserved virtual memory on Linux); asyncio does it with 100 small coroutine objects. The trade-off is **colour**: every function on the path must be `async`, and synchronous libraries must be pushed to a thread with `await asyncio.to_thread(fn, …)` (3.9+) so they don't block the loop.
 
 `TaskGroup` cancels the remaining tasks if one fails and raises an `ExceptionGroup` (PEP 654), handled with `except*`. Prefer it to `asyncio.gather`, which leaves sibling tasks running on failure unless told otherwise.
-
----
 
 ## Free-Threaded Python
 
@@ -231,8 +226,6 @@ GIL currently enabled: True
 
 **Subinterpreters** (PEP 734; `concurrent.interpreters` and `InterpreterPoolExecutor` in 3.14) are the third route: multiple interpreters in one process, each with its own GIL (PEP 684), sharing nothing by default. They sit between threads and processes — parallel, isolated, cheaper to start than processes — and are mainly useful when extensions support them.
 
----
-
 ## Decision Table
 
 | Your bottleneck | Use | Because | Avoid |
@@ -245,8 +238,6 @@ GIL currently enabled: True
 | **CPU work with large shared read-only state** | free-threaded build (when deps allow), or `multiprocessing.shared_memory` | avoids per-process copies | `fork` after CUDA init |
 
 The overarching rule from [Chapter 21](./21_profiling_and_optimization.md) applies first: profile to learn whether you are CPU-bound or waiting, and fix the algorithm before adding workers.
-
----
 
 ## Key Takeaways
 
@@ -261,16 +252,12 @@ The overarching rule from [Chapter 21](./21_profiling_and_optimization.md) appli
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| PEP 703 — Making the GIL Optional | Gross, 2023 | peps.python.org/pep-0703 | Free-threading design: biased refcounting, per-object locks |
-| PEP 779 — Criteria for supported status for free-threaded Python | Wouters, Page, Gross, 2025 | peps.python.org/pep-0779 | Supported status in 3.14 |
-| What's New in Python 3.14 / 3.15 | Python docs | docs.python.org/3.15/whatsnew/3.15.html | `forkserver` default, `InterpreterPoolExecutor`, free-threaded stable ABI |
-| PEP 684, PEP 734 | Snow, 2022; Snow, 2023 | peps.python.org | Per-interpreter GIL; subinterpreters in the stdlib |
-| PEP 3148 — futures | Quinlan, 2009 | peps.python.org/pep-3148 | Executor/Future API |
-| PEP 654 — Exception Groups and except* | Katriel, Selivanov, van Rossum, 2021 | peps.python.org/pep-0654 | `TaskGroup` error semantics |
-| Python free-threading HOWTO | Python docs | docs.python.org/3/howto/free-threading-python.html | Checking the build, extension compatibility |
-| PyTorch multiprocessing best practices | PyTorch docs | pytorch.org/docs/stable/notes/multiprocessing.html | `spawn` vs `fork` with CUDA |
+| PEP 703 — Making the GIL Optional | Gross, 2023 | [peps.python.org/pep-0703](https://peps.python.org/pep-0703) | Free-threading design: biased refcounting, per-object locks |
+| PEP 779 — Criteria for supported status for free-threaded Python | Wouters, Page, Gross, 2025 | [peps.python.org/pep-0779](https://peps.python.org/pep-0779) | Supported status in 3.14 |
+| What's New in Python 3.14 / 3.15 | Python docs | [docs.python.org/3.15/whatsnew/3.15.html](https://docs.python.org/3.15/whatsnew/3.15.html) | `forkserver` default, `InterpreterPoolExecutor`, free-threaded stable ABI |
+| PEP 684, PEP 734 | Snow, 2022; Snow, 2023 | [peps.python.org](https://peps.python.org) | Per-interpreter GIL; subinterpreters in the stdlib |
+| PEP 3148 — futures | Quinlan, 2009 | [peps.python.org/pep-3148](https://peps.python.org/pep-3148) | Executor/Future API |
+| PEP 654 — Exception Groups and except* | Katriel, Selivanov, van Rossum, 2021 | [peps.python.org/pep-0654](https://peps.python.org/pep-0654) | `TaskGroup` error semantics |
+| Python free-threading HOWTO | Python docs | [docs.python.org/3/howto/free-threading-python.html](https://docs.python.org/3/howto/free-threading-python.html) | Checking the build, extension compatibility |
+| PyTorch multiprocessing best practices | PyTorch docs | [pytorch.org/docs/stable/notes/multiprocessing.html](https://pytorch.org/docs/stable/notes/multiprocessing.html) | `spawn` vs `fork` with CUDA |
 | `bench/concurrency.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | Threads vs processes timings |
-
----
-
-**Next:** [Chapter 9 — Decorators](./09_decorators.md) — Part III begins: code that operates on code.

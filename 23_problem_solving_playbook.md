@@ -1,10 +1,15 @@
 ---
-title: "Chapter 23 — The Problem-Solving Playbook"
+title: "A problem you have never seen"
+tease: "read, brute force, remember, tidy up"
+dek: "A way of working for the moment when the page is empty: read the limits, write the slow version, then improve it one step at a time."
+ch: "*"
+quiz:
+  - { q: "There are up to 200,000 numbers and one second. Which growth is still fine?", a: "n log n. With n² it would be 40 thousand million steps." }
+  - { q: "“Find the smallest speed at which we still arrive in time.” Which tool comes to mind?", a: "Binary search on the answer. If a speed is enough, every higher one is too." }
+  - { q: "What does this print?", c: "from itertools import accumulate\np = [0, *accumulate([2, 4, 6, 8])]\nprint(p[4] - p[1])", o: "18", a: "4 + 6 + 8. The sum of any stretch is one subtraction." }
+ten: "When you do not know how to begin, do not wait for a flash of genius. First do it the slow and silly way. It will be right, just slow. Then look where you do the same thing twice, and stop doing that. Keep the slow one: it can check whether the fast one tells the truth."
+try: "How many squares are on a chessboard, counting the big ones too? Start with a board of 2 by 2, then 3 by 3. Write the numbers in a row."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 23 — The Problem-Solving Playbook
 
 > *"You rarely meet a new problem. You meet an old problem wearing new variable names."*
 
@@ -19,8 +24,6 @@ This chapter contains no new techniques. It is an index into the book organised 
 <div class="step"><b>Improve one step</b><span>After each step, assert equality with the oracle on random inputs.</span></div>
 <div class="step"><b>Profile last</b><span>Only once the complexity is right (Ch 21).</span></div>
 </div>
-
----
 
 ## Step 1: Constraints Determine the Complexity
 
@@ -41,8 +44,6 @@ With roughly $10^7$ simple Python operations per second (an order-of-magnitude e
 
 Read the table in both directions. If the constraint is $n \le 20$, the intended solution is almost certainly exponential in $n$ — searching for a polynomial algorithm is wasted effort. If $n \le 10^6$ and you have an $\Theta(n^2)$ idea, it is not the answer.
 
----
-
 ## Step 2: Signal Phrases
 
 | The statement says… | Think | Chapter |
@@ -62,8 +63,6 @@ Read the table in both directions. If the constraint is $n \le 20$, the intended
 | "prefix of a string", "autocomplete" | trie | [19](./19_data_structure_internals.md) |
 | "count numbers $\le N$ with property" | digit DP | [16](./16_dynamic_programming_patterns.md) |
 | "pairs that cancel", "subsets as flags" | XOR / bitmasks | [20](./20_bit_manipulation.md) |
-
----
 
 ## Steps 3–4: The Pipeline, Worked
 
@@ -180,8 +179,6 @@ memo and table agree with brute force on 500 random cases
 
 The final version is $\Theta(nL^2)$ (the $L$ split points each slice and hash a string of up to $L$ characters) — about $5000 \times 400 = 2 \times 10^6$ character operations, well within budget. A trie over the vocabulary ([Chapter 19](./19_data_structure_internals.md)) brings it to $\Theta(nL)$ by extending matches character by character instead of re-slicing. Note what the pipeline did *not* require: insight in advance. Each step was a local, checkable transformation.
 
----
-
 ## Debugging a DP That Gives Wrong Answers
 
 Work down this list; each item has caused a real bug in this book's drafts or in code it cites.
@@ -194,7 +191,7 @@ Work down this list; each item has caused a real bug in this book's drafts or in
 6. **Check the answer cell**: is the answer `dp[n]`, or a max over all `dp[i]` (as in LIS)?
 7. **Compare with brute force on random small inputs** — and shrink the first failing input by hand until it is minimal.
 
----
+<div class="lab" data-lab="oracle"></div>
 
 ## When to Reach for Metaprogramming
 
@@ -213,8 +210,6 @@ The same discipline applies to design problems. Climb the ladder from [Chapter 9
 
 And the opposite test: if a newcomer can't find where a behaviour comes from by reading the class and its imports, the mechanism is too high on the ladder. Explicit code that repeats itself a little is often the better trade.
 
----
-
 ## Key Takeaways
 
 - Constraints imply the admissible complexity; read them first and discard ideas that can't fit.
@@ -230,9 +225,5 @@ And the opposite test: if a newcomer can't find where a behaviour comes from by 
 |--------|--------------------|------|--------------------------------|
 | *The Algorithm Design Manual*, 3rd ed. | Skiena, 2020 | Springer | Problem-to-technique cataloguing ("war stories", the catalogue) |
 | *How to Solve It* | Pólya, 1945 | Princeton University Press | The heuristic method: understand, plan, carry out, look back |
-| *Competitive Programmer's Handbook* | Laaksonen, 2018 | cses.fi/book | Constraint-size heuristics |
-| Chapters 9–20 of this book | — | [Table of Contents](./README.md) | Every technique indexed here |
-
----
-
-**Next:** [Appendix A — Glossary](./appendix_a_glossary.md) — every term used in the book, defined once.
+| *Competitive Programmer's Handbook* | Laaksonen, 2018 | [cses.fi/book](https://cses.fi/book/) | Constraint-size heuristics |
+| Chapters 9–20 of this book | — | [Contents](./README.md) | Every technique indexed here |

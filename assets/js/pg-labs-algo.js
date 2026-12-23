@@ -20,10 +20,10 @@
     function draw() {
       P.clear(sv);
       var budget = Math.log10(+rate.value);
-      P.S('rect', { x: x0, y: Y(ymax), width: xw, height: Y(budget) - Y(ymax), fill: 'rgba(252,165,165,0.07)' }, sv);
+      P.S('rect', { x: x0, y: Y(ymax), width: xw, height: Y(budget) - Y(ymax), fill: 'color-mix(in oklab,var(--c5) 7%,transparent)' }, sv);
       P.S('line', { x1: x0, y1: Y(budget), x2: x0 + xw, y2: Y(budget), stroke: C.red, 'stroke-dasharray': '6 4', 'stroke-width': 1.6 }, sv);
       P.text(sv, x0 + 6, Y(budget) - 10, '≈ 1 second of work', { fill: C.red, cls: 'ts', weight: 700 });
-      for (var e = 0; e <= 7; e++) { P.S('line', { x1: X(e), y1: y0, x2: X(e), y2: Y(ymax), stroke: '#21262d' }, sv); P.text(sv, X(e), y0 + 16, '10' + ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷'][e], { cls: 'tms', anchor: 'middle' }); }
+      for (var e = 0; e <= 7; e++) { P.S('line', { x1: X(e), y1: y0, x2: X(e), y2: Y(ymax), stroke: 'var(--sunk)' }, sv); P.text(sv, X(e), y0 + 16, '10' + ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷'][e], { cls: 'tms', anchor: 'middle' }); }
       for (var g = 0; g <= ymax; g += 4) P.text(sv, x0 - 8, Y(g), '10^' + g, { cls: 'tms', anchor: 'end' });
       P.text(sv, x0 + xw / 2, y0 + 34, 'input size n (log scale)', { cls: 'ts', anchor: 'middle' });
       P.text(sv, x0, 12, 'operations (log scale)', { cls: 'ts' });
@@ -46,7 +46,7 @@
   // ---------------------------------------------------------------- append (Ch 13, 19)
   P.lab('append', 'list.append — over-allocation and amortized O(1), using CPython\'s growth rule', function (f) {
     var ctl = P.controls(f.body);
-    var a1 = P.button(ctl, 'append', 'primary'), a10 = P.button(ctl, 'append ×10'), a100 = P.button(ctl, 'append ×100'), rs = P.button(ctl, '↺ Reset');
+    var a1 = P.button(ctl, 'append', 'primary'), a10 = P.button(ctl, 'append ×10'), a100 = P.button(ctl, 'append ×100'), rs = P.button(ctl, 'Reset');
     var out = P.readout(f.body), W = 760, H = 330, sv = P.svg(W, H, f.stage), st;
     function newcap(m) { return (m + (m >> 3) + 6) & ~3; }       // Objects/listobject.c, list_resize (3.9+)
     function reset() { st = { size: 0, cap: 0, copies: 0, hist: [], last: '' }; draw(); }
@@ -64,7 +64,7 @@
       P.text(sv, 14, 16, 'ob_item[ ]  — ' + st.size + ' used of ' + st.cap + ' allocated', { cls: 'ts', weight: 700 });
       for (var i = 0; i < Math.min(show, 160); i++) {
         var r = Math.floor(i / per), c = i % per, used = i < st.size, alloc = i < st.cap;
-        P.box(sv, 14 + c * cw, 28 + r * 26, cw - 2, 22, { fill: used ? 'rgba(103,232,249,0.35)' : (alloc ? C.fill : 'transparent'), stroke: used ? C.cyan : (alloc ? C.line : '#21262d'), rx: 2, sw: 1 });
+        P.box(sv, 14 + c * cw, 28 + r * 26, cw - 2, 22, { fill: used ? 'color-mix(in oklab,var(--c2) 35%,transparent)' : (alloc ? C.fill : 'transparent'), stroke: used ? C.cyan : (alloc ? C.line : 'var(--sunk)'), rx: 2, sw: 1 });
       }
       if (st.cap > 160) P.text(sv, 14, 28 + 4 * 26 + 12, '… (' + (st.cap - 160) + ' more slots)', { cls: 'ts' });
       // ratio chart
@@ -112,12 +112,12 @@
       var maxD = 0; order.forEach(function (o) { maxD = Math.max(maxD, o.depth); });
       var sx = (W - 40) / Math.max(tree.leaves, 1), sy = Math.min(60, (H - 60) / Math.max(maxD, 1));
       function pos(o) { return [20 + (o.x + 0.5) * sx, 26 + o.depth * sy]; }
-      order.forEach(function (o) { o.kids.forEach(function (c) { var a = pos(o), b = pos(c); P.S('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: order.indexOf(c) < k ? C.ink3 : '#21262d', 'stroke-width': 1.5 }, sv); }); });
+      order.forEach(function (o) { o.kids.forEach(function (c) { var a = pos(o), b = pos(c); P.S('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: order.indexOf(c) < k ? C.ink3 : 'var(--sunk)', 'stroke-width': 1.5 }, sv); }); });
       order.forEach(function (o, i) {
         var p = pos(o), on = i < k, cur = i === k - 1;
         var col = o.hit ? C.purple : (o.n < 2 ? C.green : C.cyan);
-        P.S('circle', { cx: p[0], cy: p[1], r: 14, fill: on ? (o.hit ? '#2a2140' : '#132a33') : '#0d1117', stroke: cur ? C.acc : (on ? col : '#30363d'), 'stroke-width': cur ? 3 : 1.6 }, sv);
-        P.text(sv, p[0], p[1], String(o.n), { cls: 'tm', anchor: 'middle', fill: on ? C.ink : '#484f58', size: 12 });
+        P.S('circle', { cx: p[0], cy: p[1], r: 14, fill: on ? (o.hit ? 'color-mix(in oklab,var(--c6) 15%,var(--surface))' : 'color-mix(in oklab,var(--c2) 15%,var(--surface))') : 'var(--surface)', stroke: cur ? C.acc : (on ? col : 'var(--rule-2)'), 'stroke-width': cur ? 3 : 1.6 }, sv);
+        P.text(sv, p[0], p[1], String(o.n), { cls: 'tm', anchor: 'middle', fill: on ? C.ink : 'var(--ink-4)', size: 12 });
       });
       var n = +nSel.value, calls = order.length, distinct = n + 1;
       out.innerHTML = '<b>fib(' + n + ')</b>   calls drawn so far ' + Math.min(k, calls) + ' / ' + calls + '   distinct subproblems ' + distinct +
@@ -194,7 +194,7 @@
           var key = i + ',' + j, isBase = !M.deps[key], show = isBase || filled[key];
           var isCur = cur && cur[0] === i && cur[1] === j, isDep = deps && deps.some(function (d) { return d[0] === i && d[1] === j; });
           var stroke = isCur ? C.acc : (isDep ? C.orange : (onPath[key] ? C.green : C.line));
-          P.box(sv, x0 + j * cw, y0 + i * chh, cw - 3, chh - 3, { fill: onPath[key] ? '#10241b' : (isCur ? '#10241b' : (isDep ? '#3a2a12' : (isBase ? '#1a1f27' : C.fill))), stroke: stroke, sw: isCur || isDep ? 2.4 : 1.2, rx: 4 });
+          P.box(sv, x0 + j * cw, y0 + i * chh, cw - 3, chh - 3, { fill: onPath[key] ? 'color-mix(in oklab,var(--c3) 20%,var(--surface))' : (isCur ? 'color-mix(in oklab,var(--c3) 20%,var(--surface))' : (isDep ? 'color-mix(in oklab,var(--c4) 22%,var(--surface))' : (isBase ? 'var(--sunk)' : C.fill))), stroke: stroke, sw: isCur || isDep ? 2.4 : 1.2, rx: 4 });
           var v = M.dp[i][j]; if (show) P.text(sv, x0 + j * cw + (cw - 3) / 2, y0 + i * chh + (chh - 3) / 2, v === Infinity ? '∞' : String(v), { cls: 'tm', anchor: 'middle', fill: isBase ? C.ink3 : C.ink });
         }
       }
@@ -229,7 +229,7 @@
     function draw() {
       P.clear(sv); var cw = (W - 30) / xs.length;
       xs.forEach(function (v, i) {
-        var region = i < st.lo ? 'F' : (i >= st.hi ? 'T' : 'U'), fill = region === 'F' ? 'rgba(252,165,165,0.16)' : region === 'T' ? 'rgba(74,222,128,0.16)' : C.fill;
+        var region = i < st.lo ? 'F' : (i >= st.hi ? 'T' : 'U'), fill = region === 'F' ? 'color-mix(in oklab,var(--c5) 16%,transparent)' : region === 'T' ? 'color-mix(in oklab,var(--c3) 16%,transparent)' : C.fill;
         var stroke = i === st.mid ? C.yellow : (region === 'F' ? C.red : region === 'T' ? C.green : C.line);
         P.box(sv, 15 + i * cw, 50, cw - 4, 42, { fill: fill, stroke: stroke, sw: i === st.mid ? 2.6 : 1.3 });
         P.text(sv, 15 + i * cw + (cw - 4) / 2, 71, String(v), { cls: 'tm', anchor: 'middle' });
@@ -263,11 +263,11 @@
     }
     function draw() {
       P.clear(sv); var x0 = 40, sc = (W - 70) / 16;
-      for (var t = 0; t <= 16; t += 2) { P.S('line', { x1: x0 + t * sc, y1: 14, x2: x0 + t * sc, y2: 292, stroke: '#21262d' }, sv); P.text(sv, x0 + t * sc, 306, String(t), { cls: 'tms', anchor: 'middle' }); }
+      for (var t = 0; t <= 16; t += 2) { P.S('line', { x1: x0 + t * sc, y1: 14, x2: x0 + t * sc, y2: 292, stroke: 'var(--sunk)' }, sv); P.text(sv, x0 + t * sc, 306, String(t), { cls: 'tms', anchor: 'middle' }); }
       ivs.forEach(function (iv, i) {
         var y = 18 + i * 25, s = status[i], cur = order[k - 1] === i;
         var col = s === 'take' ? C.acc : (s === 'reject' ? C.red : C.ink3);
-        P.box(sv, x0 + iv[0] * sc, y, (iv[1] - iv[0]) * sc - 3, 18, { fill: s === 'take' ? 'rgba(52,211,153,0.35)' : (s === 'reject' ? 'rgba(252,165,165,0.12)' : '#1a1f27'), stroke: cur ? C.yellow : col, sw: cur ? 2.5 : 1.3, rx: 4 });
+        P.box(sv, x0 + iv[0] * sc, y, (iv[1] - iv[0]) * sc - 3, 18, { fill: s === 'take' ? 'color-mix(in oklab,var(--c3) 35%,transparent)' : (s === 'reject' ? 'color-mix(in oklab,var(--c5) 12%,transparent)' : 'var(--sunk)'), stroke: cur ? C.yellow : col, sw: cur ? 2.5 : 1.3, rx: 4 });
         P.text(sv, x0 + iv[1] * sc + 4, y + 9, '[' + iv[0] + ', ' + iv[1] + ')', { cls: 'tms', size: 11 });
       });
       var done = k >= order.length;
@@ -323,12 +323,12 @@
         var a = XY[e[0]], b = XY[e[1]], hot = s.edge && ((s.edge[0] === e[0] && s.edge[1] === e[1]) || (!dir && s.edge[0] === e[1] && s.edge[1] === e[0]));
         var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
         if (dir) P.arrow(sv, a[0] + ux * 24, a[1] + uy * 24, b[0] - ux * 26, b[1] - uy * 26, hot ? C.acc : C.ink3, { w: hot ? 3 : 1.6 });
-        else P.S('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: hot ? C.acc : '#4b5563', 'stroke-width': hot ? 3.5 : 1.8 }, sv);
-        if (alg.value === 'dij') { P.box(sv, (a[0] + b[0]) / 2 - 11, (a[1] + b[1]) / 2 - 11, 22, 22, { fill: '#0d1117', stroke: 'none' }); P.text(sv, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, String(e[2]), { cls: 'tm', anchor: 'middle', fill: C.yellow, size: 12.5 }); }
+        else P.S('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: hot ? C.acc : 'var(--ink-4)', 'stroke-width': hot ? 3.5 : 1.8 }, sv);
+        if (alg.value === 'dij') { P.box(sv, (a[0] + b[0]) / 2 - 11, (a[1] + b[1]) / 2 - 11, 22, 22, { fill: 'var(--surface)', stroke: 'none' }); P.text(sv, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, String(e[2]), { cls: 'tm', anchor: 'middle', fill: C.yellow, size: 12.5 }); }
       });
       N.forEach(function (n) {
         var p = XY[n], vis = s.visited.indexOf(n) >= 0, cur = s.cur === n, inF = JSON.stringify(s.frontier).indexOf('"' + n + '"') >= 0;
-        P.S('circle', { cx: p[0], cy: p[1], r: 22, fill: cur ? '#10241b' : (vis ? '#132a33' : C.fill), stroke: cur ? C.acc : (inF ? C.orange : (vis ? C.cyan : C.line)), 'stroke-width': cur ? 3.5 : 2 }, sv);
+        P.S('circle', { cx: p[0], cy: p[1], r: 22, fill: cur ? 'color-mix(in oklab,var(--c3) 20%,var(--surface))' : (vis ? 'color-mix(in oklab,var(--c2) 15%,var(--surface))' : C.fill), stroke: cur ? C.acc : (inF ? C.orange : (vis ? C.cyan : C.line)), 'stroke-width': cur ? 3.5 : 2 }, sv);
         P.text(sv, p[0], p[1], n, { anchor: 'middle', weight: 700, fill: C.ink });
         if (s.dist[n] !== undefined) P.text(sv, p[0] + (p[1] > 200 ? 0 : 0), p[1] + (p[1] > 200 ? 36 : -34), (alg.value === 'kahn' ? 'in ' : 'd=') + s.dist[n], { cls: 'tms', anchor: 'middle', fill: alg.value === 'kahn' ? C.purple : C.yellow });
       });

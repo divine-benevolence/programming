@@ -1,10 +1,11 @@
 ---
-title: "Appendix C — DP Catalogue"
+title: "Twenty-three problems, one recipe"
+tease: "state, step, start, order, answer"
+dek: "Every dynamic programming problem in the guide on a few lines: what the table means, how a cell is filled, and what it costs."
+ch: 'K'
+ten: "This is a cookbook in which every recipe has the same five lines. After ten of them you can guess the lines of the eleventh."
+try: "Cover one column of the table with your hand and say what is under it."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Appendix C — DP Catalogue
 
 > *"Every DP in the book, by state shape — the index you consult when a new problem looks familiar."*
 
@@ -12,7 +13,7 @@ title: "Appendix C — DP Catalogue"
 
 One row per dynamic program worked in the book. Each entry gives the state sentence and transition in the notation of the chapter where it is derived with all seven recipe fields ([Chapter 15](./15_dynamic_programming_foundations.md)), the complexity before and after space optimization, and where it appears in practice. Every implementation listed here is verified against a brute force in its chapter.
 
----
+<div class="lab" data-lab="cards"></div>
 
 ## Prefix and Linear
 
@@ -57,8 +58,6 @@ One row per dynamic program worked in the book. Each entry gives the state sente
 | **Bellman–Ford** | $\mathrm{dist}_k[v]$ = shortest with ≤ $k$ edges | relax all edges, $V - 1$ rounds | $\Theta(VE)$ | $\Theta(V)$ | negative weights, cycle detection | [18](./18_graph_algorithms.md) |
 | **Digit DP — digit sum divisible by $k$** | $f(\text{pos}, \text{rem}, \text{tight})$ | try digits up to the bound when tight | $\Theta(10Dk)$ | $\Theta(Dk)$ | counting numbers ≤ $N$ | [16](./16_dynamic_programming_patterns.md) |
 
----
-
 ## Not DP (and Why)
 
 | Problem | Why not | Use instead | Ch |
@@ -68,7 +67,3 @@ One row per dynamic program worked in the book. Each entry gives the state sente
 | **N-Queens and constraint search** | branches are distinct partial placements, not overlapping subproblems | backtracking with pruning | [14](./14_recursion_and_divide_and_conquer.md) |
 | **Interval scheduling (unweighted)** | greedy-choice property holds | earliest finish greedy | [17](./17_greedy_algorithms.md) |
 | **Fractional knapsack** | greedy-choice property holds | density greedy | [17](./17_greedy_algorithms.md) |
-
----
-
-**Next:** [Appendix D — Python Version Matrix](./appendix_d_python_versions.md) — which feature arrived when.

@@ -9,10 +9,11 @@
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
+  // colours are the theme's: every drawing follows the palette by itself
   var C = {
-    ink: '#f0f3f6', ink2: '#c9d1d9', ink3: '#9da7b3', line: '#3b4350', fill: '#161b22', fill2: '#1c2128', bg: '#0d1117',
-    acc: '#34d399', green: '#4ade80', cyan: '#67e8f9', blue: '#93c5fd', purple: '#c4b5fd', pink: '#f9a8d4',
-    orange: '#fdba74', yellow: '#fde047', red: '#fca5a5', teal: '#5eead4', dim: '#30363d'
+    ink: 'var(--ink)', ink2: 'var(--ink-2)', ink3: 'var(--ink-3)', line: 'var(--rule-2)', fill: 'var(--surface)', fill2: 'var(--sunk)', bg: 'var(--bg)',
+    acc: 'var(--acc)', green: 'var(--c3)', cyan: 'var(--c2)', blue: 'var(--c1)', purple: 'var(--c6)', pink: 'var(--c5)',
+    orange: 'var(--c4)', yellow: 'var(--c4)', red: 'var(--c5)', teal: 'var(--c2)', dim: 'var(--rule-2)'
   };
   var registry = {};
 
@@ -96,7 +97,7 @@
   }
   function slider(parent, label, min, max, step, val, fmt) {
     var l = el('label', null, label), s = el('input', { type: 'range', min: min, max: max, step: step, value: val });
-    var out = el('span', { style: 'font-family:var(--font-mono);min-width:3.5em;display:inline-block;color:var(--ink)' });
+    var out = el('span', { style: 'font-family:var(--f-m);min-width:3.5em;display:inline-block;color:var(--ink)' });
     function upd() { out.textContent = fmt ? fmt(+s.value) : s.value; }
     s.addEventListener('input', upd); upd();
     l.appendChild(s); l.appendChild(out); parent.appendChild(l); return s;
@@ -111,12 +112,12 @@
   // A step/play/reset transport bound to a step function returning false when done.
   function transport(parent, onStep, onReset, speed) {
     var c = controls(parent), timer = null;
-    var stepB = button(c, 'Step ›', 'primary'), playB = button(c, '▶ Play'), resetB = button(c, '↺ Reset');
-    function stop() { if (timer) { clearInterval(timer); timer = null; playB.textContent = '▶ Play'; } }
+    var stepB = button(c, 'Step ›', 'primary'), playB = button(c, 'Play'), resetB = button(c, 'Reset');
+    function stop() { if (timer) { clearInterval(timer); timer = null; playB.textContent = 'Play'; } }
     stepB.onclick = function () { stop(); onStep(); };
     playB.onclick = function () {
       if (timer) { stop(); return; }
-      playB.textContent = '❚❚ Pause';
+      playB.textContent = 'Pause';
       timer = setInterval(function () { if (onStep() === false) stop(); }, speed || 650);
     };
     resetB.onclick = function () { stop(); onReset(); };
@@ -135,7 +136,7 @@
     var nodes = document.querySelectorAll('.lab[data-lab]');
     Array.prototype.forEach.call(nodes, function (root) {
       var spec = registry[root.getAttribute('data-lab')];
-      if (!spec) { root.innerHTML = '<div class="lab-noscript">Unknown lab: ' + root.getAttribute('data-lab') + '</div>'; return; }
+      if (!spec) return; // a newer lab: figs.js draws it
       try { spec.fn(frame(root, spec.title), root); }
       catch (e) { root.innerHTML = '<div class="lab-noscript">Lab failed to load: ' + e.message + '</div>'; if (window.console) console.error(e); }
     });

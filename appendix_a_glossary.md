@@ -1,18 +1,16 @@
 ---
-title: "Appendix A — Glossary"
+title: "Glossary"
+tease: "every term, one meaning"
+dek: "Every technical word of the guide, with one meaning and the chapter where it is built."
+ten: "This is the dictionary of the guide. When two people use a word and mean different things, they can argue all day without noticing. So here every word has exactly one meaning."
+try: "Ask three people what “a while” is, in minutes."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Appendix A — Glossary
 
 > *"One term, one definition, used the same way in every chapter."*
 
 ## Overview
 
 Every technical term used in the book, alphabetically, with one canonical definition and the chapter where it is developed. Where Python's documentation and common usage disagree, the documentation's meaning is used and the difference is noted.
-
----
 
 ## A–C
 
@@ -114,7 +112,3 @@ Every technical term used in the book, alphabetically, with one canonical defini
 | **Union-find** | Disjoint-set forest with path compression and union by size, ~constant time per operation | [18](./18_graph_algorithms.md) |
 | **Variance** | How subtyping of a generic type relates to subtyping of its parameter: co-, contra- or invariant | [7](./07_types_and_static_typing.md) |
 | **Weak reference** | A reference that does not keep its referent alive | [2](./02_objects_names_and_memory.md) |
-
----
-
-**Next:** [Appendix B — Complexity Reference](./appendix_b_complexity_reference.md) — the cost of every built-in operation.

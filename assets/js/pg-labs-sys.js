@@ -43,7 +43,7 @@
     }
     function draw() {
       P.clear(sv);
-      var x0 = 120, sc = Math.min(30, (W - x0 - 20) / Math.max(sched.T, 8)), col = { r: C.acc, w: C.blue, g: C.red, q: '#6e7681', s: C.yellow };
+      var x0 = 120, sc = Math.min(30, (W - x0 - 20) / Math.max(sched.T, 8)), col = { r: C.acc, w: C.blue, g: C.red, q: 'var(--ink-3)', s: C.yellow };
       ['thread/proc 1', 'thread/proc 2', 'thread/proc 3', 'thread/proc 4'].forEach(function (lab, i) {
         var y = 20 + i * 44;
         P.text(sv, 14, y + 15, mode.value === 'serial' || mode.value === 'async' ? 'job ' + (i + 1) : lab.replace('thread/proc', mode.value === 'proc' ? 'process' : 'thread'), { cls: 'ts' });
@@ -79,7 +79,7 @@
     var ctl = P.controls(f.body);
     var b1 = P.button(ctl, 'T1 next step'), b2 = P.button(ctl, 'T2 next step');
     var pre = P.select(ctl, 'or replay', [['', '—'], ['serial', 'T1 fully, then T2'], ['bad', 'R1 R2 W1 W2 (race)'], ['lock', 'with a Lock']], '');
-    var rs = P.button(ctl, '↺ Reset');
+    var rs = P.button(ctl, 'Reset');
     var STEPS = ['acquire?', 'read', 'write'];
     function reset() { st = { bal: 0, th: [{ pc: 0, cur: null, lock: false }, { pc: 0, cur: null, lock: false }], lockOwner: -1, log: [], useLock: false }; draw(); }
     function adv(i) {
@@ -103,7 +103,7 @@
         P.text(sv, x + 12, 40, 'thread T' + (i + 1), { fill: c, weight: 700 });
         ['cur = balance      # LOAD', 'balance = cur + 1  # STORE'].forEach(function (l, j) {
           var active = t.pc === j + 1, done = t.pc > j + 1;
-          P.text(sv, x + 14, 72 + j * 26, (active ? '▶ ' : done ? '✓ ' : '  ') + l, { cls: 'tm', size: 12.5, fill: active ? C.acc : done ? C.ink2 : '#6e7681' });
+          P.text(sv, x + 14, 72 + j * 26, (active ? '▶ ' : done ? '✓ ' : '  ') + l, { cls: 'tm', size: 12.5, fill: active ? C.acc : done ? C.ink2 : 'var(--ink-3)' });
         });
         P.text(sv, x + 14, 140, 'local cur = ' + (t.cur === null ? '—' : t.cur), { cls: 'tm', fill: C.ink2 });
         if (st.th[i].pc >= 1) P.arrow(sv, i === 0 ? 240 : 520, 80, i === 0 ? 300 : 460, 60, c, { dash: true });
@@ -123,7 +123,7 @@
   P.lab('hashtable', 'Inside a dict — indices, entries, probing and the 2/3 resize (CPython layout)', function (f) {
     var ctl = P.controls(f.body);
     var keyIn = P.input(ctl, 'key', '42');
-    var ins = P.button(ctl, 'Insert', 'primary'), nxt = P.button(ctl, 'Insert next int'), col = P.button(ctl, 'Insert colliding (k+8)'), rs = P.button(ctl, '↺ Reset');
+    var ins = P.button(ctl, 'Insert', 'primary'), nxt = P.button(ctl, 'Insert next int'), col = P.button(ctl, 'Insert colliding (k+8)'), rs = P.button(ctl, 'Reset');
     var out = P.readout(f.body), W = 780, H = 360, sv = P.svg(W, H, f.stage), d, nextInt;
     function hash(k) {
       if (/^-?\d{1,15}$/.test(k)) { var n = parseInt(k, 10); return n === -1 ? -2 : n; }   // hash(int) == int for |n| < 2**61 - 1
@@ -157,8 +157,8 @@
       for (var i = 0; i < d.size; i++) {
         var r = Math.floor(i / 16), c = i % 16, x = 14 + c * cw, y = 30 + r * 52;
         var onPath = d.probe.indexOf(i), last = d.probe[d.probe.length - 1] === i;
-        P.box(sv, x, y, cw - 4, 34, { fill: last ? '#10241b' : C.fill, stroke: last ? C.acc : (onPath >= 0 ? C.orange : C.line), sw: onPath >= 0 ? 2 : 1.2, rx: 4 });
-        P.text(sv, x + (cw - 4) / 2, y + 17, d.idx[i] === -1 ? '·' : String(d.idx[i]), { cls: 'tm', anchor: 'middle', fill: d.idx[i] === -1 ? '#6e7681' : C.cyan });
+        P.box(sv, x, y, cw - 4, 34, { fill: last ? 'color-mix(in oklab,var(--c3) 20%,var(--surface))' : C.fill, stroke: last ? C.acc : (onPath >= 0 ? C.orange : C.line), sw: onPath >= 0 ? 2 : 1.2, rx: 4 });
+        P.text(sv, x + (cw - 4) / 2, y + 17, d.idx[i] === -1 ? '·' : String(d.idx[i]), { cls: 'tm', anchor: 'middle', fill: d.idx[i] === -1 ? 'var(--ink-3)' : C.cyan });
         P.text(sv, x + (cw - 4) / 2, y + 44, String(i), { cls: 'tms', anchor: 'middle', size: 10 });
       }
       var ey = 30 + Math.ceil(d.size / 16) * 52 + 14;
@@ -184,7 +184,7 @@
   P.lab('heap', 'heapq — a binary heap living in a plain list', function (f) {
     var ctl = P.controls(f.body);
     var vIn = P.input(ctl, 'value', '7', 'number');
-    var push = P.button(ctl, 'heappush', 'primary'), pop = P.button(ctl, 'heappop'), rnd = P.button(ctl, 'push random'), rs = P.button(ctl, '↺ Reset');
+    var push = P.button(ctl, 'heappush', 'primary'), pop = P.button(ctl, 'heappop'), rnd = P.button(ctl, 'push random'), rs = P.button(ctl, 'Reset');
     var out = P.readout(f.body), W = 760, H = 330, sv = P.svg(W, H, f.stage), heap, hl = [], queue = [], timer = null, rand = P.rng(7);
     function frameState(msg, cmp) { queue.push({ h: heap.slice(), hl: (cmp || []).slice(), msg: msg }); }
     function animate() { if (timer) return; timer = setInterval(function () { var s = queue.shift(); if (!s) { clearInterval(timer); timer = null; return; } drawState(s); }, 450); }
@@ -197,9 +197,9 @@
       var pos = [];
       for (var i = 0; i < 15; i++) { var lvl = Math.floor(Math.log2(i + 1)), first = (1 << lvl) - 1, k = i - first, cnt = 1 << lvl; pos.push([30 + (W - 60) * (k + 0.5) / cnt, 30 + lvl * 56]); }
       s.h.forEach(function (v, i) { if (i > 0) { var p = (i - 1) >> 1; P.S('line', { x1: pos[p][0], y1: pos[p][1], x2: pos[i][0], y2: pos[i][1], stroke: C.line, 'stroke-width': 1.6 }, sv); } });
-      s.h.forEach(function (v, i) { var on = s.hl.indexOf(i) >= 0; P.S('circle', { cx: pos[i][0], cy: pos[i][1], r: 19, fill: on ? '#3a2a12' : C.fill, stroke: on ? C.orange : (i === 0 ? C.acc : C.blue), 'stroke-width': on ? 2.6 : 1.6 }, sv); P.text(sv, pos[i][0], pos[i][1], String(v), { cls: 'tm', anchor: 'middle' }); P.text(sv, pos[i][0] + 22, pos[i][1] - 14, String(i), { cls: 'tms', size: 10 }); });
+      s.h.forEach(function (v, i) { var on = s.hl.indexOf(i) >= 0; P.S('circle', { cx: pos[i][0], cy: pos[i][1], r: 19, fill: on ? 'color-mix(in oklab,var(--c4) 22%,var(--surface))' : C.fill, stroke: on ? C.orange : (i === 0 ? C.acc : C.blue), 'stroke-width': on ? 2.6 : 1.6 }, sv); P.text(sv, pos[i][0], pos[i][1], String(v), { cls: 'tm', anchor: 'middle' }); P.text(sv, pos[i][0] + 22, pos[i][1] - 14, String(i), { cls: 'tms', size: 10 }); });
       P.text(sv, 14, 256, 'the same heap as a Python list:', { cls: 'ts' });
-      s.h.forEach(function (v, i) { var on = s.hl.indexOf(i) >= 0; P.box(sv, 14 + i * 49, 270, 45, 34, { fill: on ? '#3a2a12' : C.fill, stroke: on ? C.orange : C.line, rx: 4 }); P.text(sv, 36 + i * 49, 287, String(v), { cls: 'tm', anchor: 'middle' }); P.text(sv, 36 + i * 49, 316, String(i), { cls: 'tms', anchor: 'middle', size: 10 }); });
+      s.h.forEach(function (v, i) { var on = s.hl.indexOf(i) >= 0; P.box(sv, 14 + i * 49, 270, 45, 34, { fill: on ? 'color-mix(in oklab,var(--c4) 22%,var(--surface))' : C.fill, stroke: on ? C.orange : C.line, rx: 4 }); P.text(sv, 36 + i * 49, 287, String(v), { cls: 'tm', anchor: 'middle' }); P.text(sv, 36 + i * 49, 316, String(i), { cls: 'tms', anchor: 'middle', size: 10 }); });
       out.innerHTML = '<b>heap</b> ' + JSON.stringify(s.h) + '\n' + s.msg + '\nchildren of i: 2i+1, 2i+2 · parent of i: (i−1)//2';
     }
     function reset() { heap = [3, 5, 4, 9, 6, 8]; queue = []; drawState({ h: heap.slice(), hl: [], msg: 'A valid min-heap. Push or pop to watch sift-up / sift-down.' }); }
@@ -216,8 +216,8 @@
     var out = P.readout(f.body), wrap = P.el('div', { style: 'text-align:left;overflow-x:auto' }); f.stage.appendChild(wrap);
     function bitsOf(v, w) { var m = (1n << BigInt(w)) - 1n; var u = ((v % (1n << BigInt(w))) + (1n << BigInt(w))) & m; var s = u.toString(2); return '0'.repeat(w - s.length) + s; }
     function row(label, bits, colors, note) {
-      var cells = bits.split('').map(function (b, i) { var c = colors ? colors(i) : (b === '1' ? C.cyan : null); return '<span style="display:inline-block;width:1.45em;text-align:center;margin:1px;border-radius:3px;font-family:var(--font-mono);font-size:.9rem;padding:.12em 0;border:1px solid ' + (c || '#30363d') + ';background:' + (b === '1' ? 'rgba(103,232,249,.16)' : '#161b22') + ';color:' + (b === '1' ? '#f0f3f6' : '#6e7681') + '">' + b + '</span>'; }).join('');
-      return '<div style="display:flex;align-items:center;gap:.8rem;margin:.25rem 0;flex-wrap:nowrap"><span style="min-width:9.5em;font-family:var(--font-mono);font-size:.88rem;color:#c9d1d9">' + label + '</span><span style="white-space:nowrap">' + cells + '</span><span style="font-family:var(--font-mono);font-size:.85rem;color:#9da7b3;white-space:nowrap">' + (note || '') + '</span></div>';
+      var cells = bits.split('').map(function (b, i) { var c = colors ? colors(i) : (b === '1' ? C.cyan : null); return '<span style="display:inline-block;width:1.45em;text-align:center;margin:1px;border-radius:3px;font-family:var(--f-m);font-size:.9rem;padding:.12em 0;border:1px solid ' + (c || 'var(--rule-2)') + ';background:' + (b === '1' ? 'color-mix(in oklab,var(--c2) 16%,transparent)' : 'var(--surface)') + ';color:' + (b === '1' ? 'var(--ink)' : 'var(--ink-3)') + '">' + b + '</span>'; }).join('');
+      return '<div style="display:flex;align-items:center;gap:.8rem;margin:.25rem 0;flex-wrap:nowrap"><span style="min-width:9.5em;font-family:var(--f-m);font-size:.88rem;color:var(--ink-2)">' + label + '</span><span style="white-space:nowrap">' + cells + '</span><span style="font-family:var(--f-m);font-size:.85rem;color:var(--ink-3);white-space:nowrap">' + (note || '') + '</span></div>';
     }
     function draw() {
       var html = '';
@@ -237,7 +237,7 @@
         if (/^-?inf/i.test(vIn.value.trim())) x = vIn.value.trim()[0] === '-' ? -Infinity : Infinity;
         var dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, x);
         var hi = dv.getUint32(0), lo = dv.getUint32(4), bits = hi.toString(2).padStart(32, '0') + lo.toString(2).padStart(32, '0');
-        var colors = function (i) { return i === 0 ? '#fca5a5' : i < 12 ? '#fdba74' : '#67e8f9'; };
+        var colors = function (i) { return i === 0 ? 'var(--c5)' : i < 12 ? 'var(--c4)' : 'var(--c2)'; };
         var e = parseInt(bits.slice(1, 12), 2), fr = BigInt('0b' + bits.slice(12));
         html += row('sign | exponent | fraction', bits, colors, '');
         wrap.innerHTML = html;

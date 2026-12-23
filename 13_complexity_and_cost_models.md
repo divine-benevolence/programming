@@ -1,10 +1,15 @@
 ---
-title: "Chapter 13 — Complexity & Cost Models"
+title: "What will it cost?"
+tease: "when twice the data takes four times as long"
+dek: "Two questions decide whether a program is fast enough: how the work grows, and what one step costs. You need both."
+ch: "$"
+quiz:
+  - { q: "Twice the data takes four times as long. What does the program probably do?", a: "It compares everything with everything, a loop inside a loop. The time grows with n²." }
+  - { q: "Append is sometimes very slow, because everything has to move. Why do we still call it cheap?", a: "The list grows by a share of its size, so it moves more and more rarely. Spread over all appends, each costs the same small amount." }
+  - { q: "What does this print?", c: "xs = list(range(1000))\nn = 0\nfor x in xs:\n    for y in xs[x + 1:]:\n        n += 1\nprint(n)", o: "499500", a: "That is 1000 · 999 / 2, every pair once. Halving the work does not change how it grows." }
+ten: "If ten children all shake hands with each other, that is 45 handshakes. With twenty children it is 190, not 90. Some work grows much faster than the crowd. Before you start, it is worth asking: when there is twice as much, does it take twice as long, or four times?"
+try: "Count the handshakes for 3, 4, 5 and 6 people. Each time a person joins, how many new handshakes are there?"
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 13 — Complexity & Cost Models
 
 > *"Asymptotics tell you which algorithm wins eventually. Constant factors tell you whether 'eventually' arrives before your data does."*
 
@@ -36,8 +41,6 @@ Part IV is about choosing algorithms, and that requires two models of cost. The 
 </div>
 </div>
 
----
-
 ## Asymptotic Notation, Precisely
 
 For non-negative functions $f, g$ of input size $n$:
@@ -62,8 +65,6 @@ Two common misuses. First, saying $O$ when $\Theta$ is meant: binary search is $
 | $\Theta(n!)$ | factorial | $\sim 10$ | permutations |
 
 The "feasible $n$" column assumes ~$10^7$ elementary Python operations per second — an *order-of-magnitude estimate*, consistent with the ~20 ns/op measurements below, not a measured limit. For C-speed builtins and NumPy, multiply by 10–100×. [Chapter 23](./23_problem_solving_playbook.md) inverts this table: from the input constraints, infer the complexity the intended solution must have.
-
----
 
 ## Amortized Analysis: Why `list.append` Is O(1)
 
@@ -96,7 +97,7 @@ print([(m + (m >> 3) + 6) & ~3 for m, _ in seen])
 [4, 8, 16, 24, 32, 40, 52, 64, 76, 92, 108, 128, 148]
 ```
 
-<div class="fig"><img src="assets/images/list_growth.svg" alt="Left: list capacity steps above the used-length diagonal; right: total pointer copies divided by n stays below the bound of 9"><div class="figcap">Exact: CPython's growth rule, asserted equal to <code>sys.getsizeof</code> on this interpreter by <code>tools/make_figures.py</code>.</div></div>
+<div class="fig"><div role="img" aria-label="Left: list capacity steps above the used-length diagonal; right: total pointer copies divided by n stays below the bound of 9">{% include figs/list_growth.svg %}</div><div class="figcap">Exact: CPython's growth rule, asserted equal to <code>sys.getsizeof</code> on this interpreter by <code>tools/make_figures.py</code>.</div></div>
 
 Append into a list yourself and watch the spare slots, the resizes, and the running copies-per-append ratio:
 
@@ -134,8 +135,6 @@ The ratio stays below the bound of 9 and approaches it as $n$ grows (the $+6$ te
 
 The same argument covers `dict` and `set` resizing (dicts keep the load factor at most 2/3, sets below 60% — [Chapter 19](./19_data_structure_internals.md)), `bytearray`, and `str.join` (which precomputes the total size — why `"".join(parts)` is linear while `s += part` in a loop *can* be quadratic; CPython special-cases `s += t` in place when `s` has no other references, but that optimisation is not guaranteed).
 
----
-
 ## The Constant-Factor Cost Model
 
 On CPython every Python-level operation pays instruction dispatch ([Chapter 1](./01_from_source_to_bytecode.md)). From `bench/cost_model.py` (CPython 3.13.18, Linux x86-64, Xeon @ 2.1 GHz, median of 7 runs of 200 000 iterations; ratios are the portable part):
@@ -157,7 +156,7 @@ On CPython every Python-level operation pays instruction dispatch ([Chapter 1](.
 | **`sum(xs)`**, $n = 1000$ | 5 386 | 478 | $\Theta(n)$ |
 | **explicit `for` loop sum**, $n = 1000$ | 18 242 | 1 619 | $\Theta(n)$ |
 
-<div class="fig"><img src="assets/images/cost_model.svg" alt="Log-scale bar chart of CPython operation costs: constant-time operations cluster between 10 and 30 ns, linear-time operations at n=1000 range from 251 ns to 18 µs"><div class="figcap">The same table on a log axis. Generated from <code>bench/cost_model.py</code>.</div></div>
+<div class="fig"><div role="img" aria-label="Log-scale bar chart of CPython operation costs: constant-time operations cluster between 10 and 30 ns, linear-time operations at n=1000 range from 251 ns to 18 µs">{% include figs/cost_model.svg %}</div><div class="figcap">The same table on a log axis. Generated from <code>bench/cost_model.py</code>.</div></div>
 
 What the table says, quantitatively:
 
@@ -166,7 +165,7 @@ What the table says, quantitatively:
 3. **Builtins beat loops by ~3.4×** at the same complexity: `sum` runs its loop in C, the `for` loop dispatches ~6 instructions per element. Prefer `sum`, `max`, `any`, `sorted`, `"".join`, `collections.Counter`, `itertools` — and NumPy for numeric arrays, where the factor is 10–100× ([Chapter 22](./22_beyond_python.md)).
 4. **`insert(0)` is 10× `deque.appendleft` at $n = 1000$** and the gap grows linearly. Queues use `collections.deque` ([Chapter 18](./18_graph_algorithms.md)'s BFS).
 
-<div class="fig"><img src="assets/images/front_insert.svg" alt="Log-log plot: list front insertion cost grows linearly with n from 133 ns to 609 µs, deque stays flat near 50-90 ns"><div class="figcap">Front insertion as the container grows: Θ(n) vs Θ(1), measured by <code>bench/front_insert.py</code>.</div></div>
+<div class="fig"><div role="img" aria-label="Log-log plot: list front insertion cost grows linearly with n from 133 ns to 609 µs, deque stays flat near 50-90 ns">{% include figs/front_insert.svg %}</div><div class="figcap">Front insertion as the container grows: Θ(n) vs Θ(1), measured by <code>bench/front_insert.py</code>.</div></div>
 
 ### Measuring your own operations
 
@@ -185,8 +184,6 @@ list/set membership ratio at n=10k: >100x? True
 
 `timeit` disables the garbage collector during timing and runs the statement in a loop; take the `min` (least-disturbed run) for micro-benchmarks and the median for anything with variance you care about. Larger-scale profiling is [Chapter 21](./21_profiling_and_optimization.md).
 
----
-
 ## Space Complexity, Including the Stack
 
 Space has the same notation, and three Python-specific costs:
@@ -194,8 +191,6 @@ Space has the same notation, and three Python-specific costs:
 - **Objects are large.** A list of $n$ small ints is $\approx 36n$ bytes (8-byte pointer + 28-byte int, [Chapter 2](./02_objects_names_and_memory.md)); a 2-D DP table of $10^4 \times 10^4$ Python ints is ~3.6 GB. Rolling arrays ([Chapter 15](./15_dynamic_programming_foundations.md)) or `array`/NumPy are not optional at that size.
 - **Recursion uses the call stack.** A recursive algorithm with depth $d$ uses $\Theta(d)$ frames; CPython caps $d$ at `sys.getrecursionlimit()` (1000 by default). Memoized top-down DP has recursion depth equal to the longest dependency chain — often $\Theta(n)$ — which is why bottom-up tabulation is the safer default for large $n$.
 - **Memoization caches are unbounded by default.** `functools.cache` stores every distinct argument tuple forever; a DP with $\Theta(n^2)$ states stores $\Theta(n^2)$ entries plus the dict overhead (~100 bytes per entry including key tuples).
-
----
 
 ## When No Efficient Algorithm Is Known: NP-Hardness
 
@@ -244,8 +239,6 @@ print(cert, verify(nums, cert, 5842), 2 ** len(nums), "subsets in the worst case
 
 Industrial solvers routinely handle NP-hard instances with thousands of variables, because real instances have structure that worst-case bounds ignore. Writing your own branch-and-bound is rarely the right first move.
 
----
-
 ## Choosing by Both Models
 
 <div class="diagram">
@@ -260,8 +253,6 @@ Industrial solvers routinely handle NP-hard instances with thousands of variable
   <div class="flow-node orange wide">4. Only then: micro-optimise, cache, or leave Python <small>Ch 21, Ch 22</small></div>
 </div>
 </div>
-
----
 
 ## Key Takeaways
 
@@ -278,13 +269,9 @@ Industrial solvers routinely handle NP-hard instances with thousands of variable
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
 | *Introduction to Algorithms*, 4th ed., ch. 3 and 16 | Cormen, Leiserson, Rivest, Stein, 2022 | MIT Press | Asymptotic notation; amortized analysis (aggregate method, dynamic tables) |
-| `Objects/listobject.c` — `list_resize` | CPython | github.com/python/cpython | The over-allocation formula |
-| TimeComplexity | Python Wiki | wiki.python.org/moin/TimeComplexity | Average/worst costs of built-in operations |
-| `timeit` docs | Python docs | docs.python.org/3/library/timeit.html | Measurement methodology |
+| `Objects/listobject.c` — `list_resize` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | The over-allocation formula |
+| TimeComplexity | Python Wiki | [wiki.python.org/moin/TimeComplexity](https://wiki.python.org/moin/TimeComplexity) | Average/worst costs of built-in operations |
+| `timeit` docs | Python docs | [docs.python.org/3/library/timeit.html](https://docs.python.org/3/library/timeit.html) | Measurement methodology |
 | *Computers and Intractability* | Garey, Johnson, 1979 | W. H. Freeman | NP-completeness, reductions, weak vs strong NP-hardness |
 | `bench/front_insert.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | Front-insertion scaling |
 | `bench/cost_model.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | Measured constant-factor table |
-
----
-
-**Next:** [Chapter 14 — Recursion & Divide and Conquer](./14_recursion_and_divide_and_conquer.md) — solving a problem by solving smaller copies of it.

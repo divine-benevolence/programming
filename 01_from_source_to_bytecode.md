@@ -1,10 +1,15 @@
 ---
-title: "Chapter 1 — From Source to Bytecode"
+title: "From source to bytecode"
+tease: "what happens between your file and the first result"
+dek: "Python does not read your text while it runs. It turns the text into short, simple orders first, and then follows those."
+ch: "b"
+quiz:
+  - { q: "What does this print?", c: "def f():\n    if False:\n        yield 1\nprint(type(f()).__name__)", o: "generator", a: "The word yield anywhere in the body makes the function a generator. The compiler decides this. It does not matter that the line can never run." }
+  - { q: "Does a comment make a program slower?", a: "No. The tokenizer drops it, and the bytecode is the same with and without." }
+  - { q: "What is the difference between a code object and a function object?", a: "The code object holds the orders and never changes. The function object adds what belongs to this one definition: its defaults, its closure and its module." }
+ten: "When you press Run, Python does not start doing things at once. First it reads your whole text and chops it into words. Then it works out which words belong together. Then it writes a new list with tiny orders: fetch this, fetch that, add them. Only then does it begin, and it follows the tiny orders, one after the other, very fast."
+try: "Turn “make tea” into orders so small that none has the word “and” in it. Count them. Python makes such a list from every line you write."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 1 — From Source to Bytecode
 
 > *"Python is compiled. It is just compiled to a machine that happens to be written in C."*
 
@@ -28,8 +33,6 @@ Every behaviour later in this book — why a closure sees a later value, why `su
   <div class="flow-node accent narrow">eval loop<small>frames</small></div>
 </div>
 </div>
-
----
 
 ## Stage 1 and 2 — Tokens and the Parse Tree
 
@@ -73,8 +76,6 @@ Module(
 
 Note `ctx=Store()` vs `ctx=Load()`: already at the AST level the compiler knows which names are *assigned*. That single bit drives the scope analysis of Stage 3. The AST is a public, mutable data structure — [Chapter 12](./12_introspection_ast_and_codegen.md) transforms it and compiles the result.
 
----
-
 ## Stage 3 — The Symbol Table Decides Every Scope
 
 Before emitting a single instruction, the compiler walks the AST and builds a **symbol table** (`Python/symtable.c`) that classifies every name in every block as *local*, *global*, *free* (captured from an enclosing function), or *cell* (captured *by* an inner function). The rule is simple and absolute: **a name assigned anywhere in a function body is local to that function for the whole body**, unless declared `global` or `nonlocal`.
@@ -102,8 +103,6 @@ inner: [('n', False, True)]
 ```
 
 `n` is local to `outer` and *free* in `inner`. This compile-time decision is the whole explanation of `UnboundLocalError` and of closures; [Chapter 3](./03_scope_closures_and_binding.md) builds on it.
-
----
 
 ## Stage 4 — Bytecode and the Code Object
 
@@ -177,8 +176,6 @@ print(co.co_argcount, co.co_consts, co.co_stacksize)
 | `co_stacksize` | the maximum evaluation-stack depth, computed at compile time |
 | `co_qualname` (3.11+) | dotted path like `Outer.method.<locals>.inner` |
 
----
-
 ## Code Objects, Function Objects, Frames
 
 These three are routinely conflated. Keep them apart:
@@ -234,8 +231,6 @@ train
 ```
 
 Since 3.11, CPython stores frame data in a contiguous per-thread stack of lightweight `_PyInterpreterFrame` structs and only materialises a full Python `frame` object when someone asks for one (a traceback, `sys._getframe`, a debugger). This is part of why 3.11 calls are cheaper than 3.10's — function calls in pure Python no longer recurse in C (`Python/ceval.c`, "inlined" calls).
-
----
 
 ## Stage 5 — The Evaluation Loop and Specialization
 
@@ -300,8 +295,6 @@ The same function, same source, now runs `BINARY_OP_ADD_FLOAT`. Attribute access
 
 The 3.15 release notes report a geometric-mean improvement of 7–8% for the JIT over the standard interpreter on x86-64 Linux. Treat that as a sign of direction, not as a reason to change how you write code.
 
----
-
 ## Why This Matters: Reasoning From Bytecode
 
 Three rules fall out of this chapter and are used throughout the book.
@@ -323,8 +316,6 @@ print(type(maybe_gen(False)).__name__)   # the yield makes it a generator, flag 
 generator
 ```
 
----
-
 ## Key Takeaways
 
 - Python source passes through tokenizer → PEG parser → AST → symbol table → bytecode compiler → evaluation loop; each later chapter's "surprising" behaviour is decided at one identifiable stage.
@@ -338,15 +329,11 @@ generator
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| PEP 617 — New PEG parser for CPython | van Rossum, Galindo, Nikolaou, 2020 | peps.python.org/pep-0617 | The PEG parser and why it replaced LL(1) |
-| PEP 659 — Specializing Adaptive Interpreter | Shannon, 2021 | peps.python.org/pep-0659 | Quickening, inline caches, de-optimization |
-| PEP 744 — JIT Compilation | Bucher, 2024 | peps.python.org/pep-0744 | Copy-and-patch JIT status and tiers |
-| `dis` — Disassembler for Python bytecode | Python docs | docs.python.org/3/library/dis.html | Instruction semantics, `adaptive=True` |
-| `Python/bytecodes.c`, `Python/specialize.c`, `Python/symtable.c` | CPython | github.com/python/cpython | Instruction bodies, specialization families, scope analysis |
-| What's New in Python 3.11 — Faster CPython | Python docs, 2022 | docs.python.org/3/whatsnew/3.11.html | Lazy frames, inlined Python-to-Python calls |
-| What's New in Python 3.15 | Python docs, 2026 | docs.python.org/3.15/whatsnew/3.15.html | JIT performance figure (7–8% geomean, x86-64 Linux) |
+| PEP 617 — New PEG parser for CPython | van Rossum, Galindo, Nikolaou, 2020 | [peps.python.org/pep-0617](https://peps.python.org/pep-0617) | The PEG parser and why it replaced LL(1) |
+| PEP 659 — Specializing Adaptive Interpreter | Shannon, 2021 | [peps.python.org/pep-0659](https://peps.python.org/pep-0659) | Quickening, inline caches, de-optimization |
+| PEP 744 — JIT Compilation | Bucher, 2024 | [peps.python.org/pep-0744](https://peps.python.org/pep-0744) | Copy-and-patch JIT status and tiers |
+| `dis` — Disassembler for Python bytecode | Python docs | [docs.python.org/3/library/dis.html](https://docs.python.org/3/library/dis.html) | Instruction semantics, `adaptive=True` |
+| `Python/bytecodes.c`, `Python/specialize.c`, `Python/symtable.c` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Instruction bodies, specialization families, scope analysis |
+| What's New in Python 3.11 — Faster CPython | Python docs, 2022 | [docs.python.org/3/whatsnew/3.11.html](https://docs.python.org/3/whatsnew/3.11.html) | Lazy frames, inlined Python-to-Python calls |
+| What's New in Python 3.15 | Python docs, 2026 | [docs.python.org/3.15/whatsnew/3.15.html](https://docs.python.org/3.15/whatsnew/3.15.html) | JIT performance figure (7–8% geomean, x86-64 Linux) |
 | `bench/cost_model.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | `sum` vs explicit loop timing |
-
----
-
-**Next:** [Chapter 2 — Objects, Names & Memory](./02_objects_names_and_memory.md) — the values those `LOAD_FAST` slots point to.

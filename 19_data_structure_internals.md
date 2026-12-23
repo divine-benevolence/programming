@@ -1,10 +1,15 @@
 ---
-title: "Chapter 19 — Data Structure Internals"
+title: "Inside lists, dicts and heaps"
+tease: "where your data really sits"
+dek: "A list, a dict, a set, a deque, a heap: five ways to lay things out in memory, and each makes one question cheap and another expensive."
+ch: "{"
+quiz:
+  - { q: "What does this print?", c: "d = {}\nd[1] = 'int'\nd[True] = 'bool'\nprint(d)", o: "{1: 'bool'}", a: "1 and True are equal and have the same hash, so they are one key. The first key stays, the value is replaced." }
+  - { q: "What does this print?", c: "import heapq\nh = [3, 1, 2]\nheapq.heapify(h)\nprint(h[0], sorted(h) == h)", o: "1 False", a: "Only the first place is promised. A heap is not a sorted list." }
+  - { q: "You keep taking the first element of a long list. What do you use instead?", a: "A `deque`. In a list everybody else has to move up each time." }
+ten: "You can keep your books in a row, or in a cupboard with numbered shelves, or in a pile. In the row it is easy to add one at the end, and annoying to squeeze one in at the front. In the cupboard you find any book at once, but they are in no order. There is no best way. It depends on what you ask."
+try: "Put ten cards in a row and insert one at the front, moving every card. Then add one at the end. Now you know what a list likes."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 19 — Data Structure Internals
 
 > *"Every complexity bound in your head is a claim about a C struct. Read the struct."*
 
@@ -21,8 +26,6 @@ Part IV's algorithms are only as fast as the containers they run on. This chapte
   <div class="diagram-card orange"><div class="card-title">deque</div><div class="card-desc">doubly-linked list of fixed 64-slot blocks</div></div>
 </div>
 </div>
-
----
 
 ## `list`: A Dynamic Array
 
@@ -65,7 +68,7 @@ print({k: t[k] / t["shuffled"] < 0.2 for k in ("sorted", "100 swaps")})
 
 On this book's machine (CPython 3.13, Xeon @ 2.1 GHz), sorting 200 000 already-sorted ints took 3% of the time for the shuffled list, and the list with 100 random swaps 5% — run detection turns "mostly sorted" into nearly linear work.
 
----
+<div class="lab" data-lab="front"></div>
 
 ## `dict`: Compact, Ordered, Open-Addressed
 
@@ -112,7 +115,7 @@ print(len(d), sys.getsizeof(d), sys.getsizeof(dict(d)))
 10 36952 352
 ```
 
-<div class="fig"><img src="assets/images/dict_set_growth.svg" alt="Step chart of sys.getsizeof for a dict and a set as keys are added; dict steps at 6, 11, 22, 43, 86 and 171 keys"><div class="figcap">Measured with <code>sys.getsizeof</code> on CPython 3.13 by <code>tools/make_figures.py</code>.</div></div>
+<div class="fig"><div role="img" aria-label="Step chart of sys.getsizeof for a dict and a set as keys are added; dict steps at 6, 11, 22, 43, 86 and 171 keys">{% include figs/dict_set_growth.svg %}</div><div class="figcap">Measured with <code>sys.getsizeof</code> on CPython 3.13 by <code>tools/make_figures.py</code>.</div></div>
 
 Insert keys into a dict and watch both arrays. For int keys the slots are exact — CPython hashes small ints to themselves, and the probe sequence below is the one in <code>dictobject.c</code>:
 
@@ -145,8 +148,6 @@ print(hash(1), hash(2**61 - 1), hash(2**61), hash(-1), hash(-2), hash(1.5) == ha
 
 **Hash randomization matters for reproducibility.** String hashes differ between processes, so iteration order of a **set** of strings differs from run to run (dicts are insertion-ordered and unaffected). Code that builds a vocabulary by iterating a `set` of tokens produces different token ids per run. Sort the set, or use a dict.
 
----
-
 ## `set`: Open Addressing With Linear-Probe Runs
 
 `set` and `frozenset` (`Objects/setobject.c`) use a single table of `(hash, key)` entries — no separate entries array, so **no insertion order**. The probe strategy checks a short run of adjacent slots (`LINEAR_PROBES = 9`) before jumping with the same perturbation scheme as dicts, which is cache-friendly for the common case. Sets keep load below 60% and grow by 4× while small (2× beyond 50 000 elements):
@@ -168,8 +169,6 @@ print(events)
 
 Set algebra costs follow from iteration plus lookup: `a & b` is $\Theta(\min(|a|, |b|))$ (iterate the smaller, probe the larger), `a | b` is $\Theta(|a| + |b|)$, `a - b` is $\Theta(|a|)$, `a <= b` is $\Theta(|a|)$.
 
----
-
 ## `deque`: A Linked List of Blocks
 
 `collections.deque` (`Modules/_collectionsmodule.c`) is a doubly-linked list of **blocks**, each holding 64 object pointers, with `leftindex`/`rightindex` marking the used range of the end blocks. Appending at either end writes into the end block, allocating a new block every 64 operations.
@@ -183,8 +182,6 @@ Set algebra costs follow from iteration plus lookup: `a & b` is $\Theta(\min(|a|
 | **thread-safe append/popleft** | — | atomic in the GIL build | producer/consumer without `queue.Queue` overhead |
 
 Measured at $n = 1000$: `deque.appendleft` + `popleft` costs 28 ns vs 251 ns for `list.insert(0)` + `pop(0)` (`bench/cost_model.py`) — and the list version grows linearly with $n$.
-
----
 
 ## `heapq`: A Binary Heap in a List
 
@@ -220,8 +217,6 @@ True [0.9999, 0.9996, 0.9994]
 ```
 
 `heapq.merge` is how you merge sorted shards (log files, sorted embedding-search results from multiple indices) without loading them all.
-
----
 
 ## Technique-Level Structures
 
@@ -384,8 +379,6 @@ print(with_prefix(t, "train"), with_prefix(t, "tr")[-1], with_prefix(t, "x"))
 ['train', 'trainer', 'training'] transformer []
 ```
 
----
-
 ## Key Takeaways
 
 - `list` is a contiguous array of pointers: $\Theta(1)$ at the end and by index, $\Theta(n)$ at the front and for membership; Timsort/powersort makes sorting nearly-sorted data close to linear.
@@ -400,15 +393,11 @@ print(with_prefix(t, "train"), with_prefix(t, "tr")[-1], with_prefix(t, "x"))
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| `Objects/dictobject.c` (header comment), `Objects/setobject.c` | CPython | github.com/python/cpython | Compact dict layout, probing, resize thresholds, set linear probes |
-| "More compact dictionaries with faster iteration" | Hettinger, python-dev, 2012 | mail.python.org/pipermail/python-dev/2012-December/123028.html | The two-array design |
-| `Objects/listsort.txt` | Peters, 2002 (updated 3.11) | github.com/python/cpython | Timsort runs, galloping, powersort merge policy |
-| "Nearly-Optimal Mergesorts" | Munro, Wild, ESA 2018 | arXiv:1805.04154 | Powersort |
-| PEP 456 — Secure and interchangeable hash algorithm | Heimes, 2013 | peps.python.org/pep-0456 | SipHash for str/bytes |
-| `Modules/_collectionsmodule.c`, `Lib/heapq.py` | CPython | github.com/python/cpython | Deque blocks; heap invariant and `heapify` |
+| `Objects/dictobject.c` (header comment), `Objects/setobject.c` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Compact dict layout, probing, resize thresholds, set linear probes |
+| "More compact dictionaries with faster iteration" | Hettinger, python-dev, 2012 | [mail.python.org/pipermail/python-dev/2012-December/123028.html](https://mail.python.org/pipermail/python-dev/2012-December/123028.html) | The two-array design |
+| `Objects/listsort.txt` | Peters, 2002 (updated 3.11) | [github.com/python/cpython](https://github.com/python/cpython) | Timsort runs, galloping, powersort merge policy |
+| "Nearly-Optimal Mergesorts" | Munro, Wild, ESA 2018 | [arXiv:1805.04154](https://arxiv.org/abs/1805.04154) | Powersort |
+| PEP 456 — Secure and interchangeable hash algorithm | Heimes, 2013 | [peps.python.org/pep-0456](https://peps.python.org/pep-0456) | SipHash for str/bytes |
+| `Modules/_collectionsmodule.c`, `Lib/heapq.py` | CPython | [github.com/python/cpython](https://github.com/python/cpython) | Deque blocks; heap invariant and `heapify` |
 | *Introduction to Algorithms*, 4th ed., ch. 6 | Cormen et al., 2022 | MIT Press | Linear-time `BUILD-MAX-HEAP` analysis |
 | `bench/cost_model.py` | this repo | [bench/RESULTS.md](./bench/RESULTS.md) | deque vs list end-operation timings |
-
----
-
-**Next:** [Chapter 20 — Bit Manipulation](./20_bit_manipulation.md) — the cheapest data structure of all: an integer used as a set.

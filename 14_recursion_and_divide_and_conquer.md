@@ -1,10 +1,15 @@
 ---
-title: "Chapter 14 — Recursion & Divide and Conquer"
+title: "Solve it with a smaller one"
+tease: "halve it, halve it again"
+dek: "To solve a big problem, solve a smaller one of the same kind and add the last bit. That is recursion, and also how most fast algorithms work."
+ch: "/"
+quiz:
+  - { q: "What does this print?", c: "def f(n):\n    return n and n + f(n - 1)\nprint(f(4))", o: "10", a: "4 + 3 + 2 + 1, and at 0 `and` hands back the 0 itself. That is the base case." }
+  - { q: "What does this print?", c: "import bisect\nprint(bisect.bisect_left([1, 3, 3, 5], 3), bisect.bisect_right([1, 3, 3, 5], 3))", o: "1 3", a: "The left one stops before the equal ones, the right one after them. The difference is how many there are." }
+  - { q: "A sorted list has a thousand million numbers. How many looks does binary search need?", a: "About 30, because 2³⁰ is a little more than that." }
+ten: "You are in a queue and want to know your place. You ask the person in front: what is your number? They do not know, so they ask the next. At last the first one says: one! Then the answer comes back, plus one each time. Everyone did a tiny job, and nobody had to count the queue."
+try: "Think of a number up to 100. Someone guesses, and you only say higher or lower. If they always choose the middle, they need seven guesses at most."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 14 — Recursion & Divide and Conquer
 
 > *"To write a recursive function, assume it already works on smaller inputs. The proof and the program are the same object."*
 
@@ -23,8 +28,6 @@ A recursive function is an inductive proof that happens to execute: a base case,
 </div>
 <div class="flow-label">T(n) = a·T(n/b) + f(n)</div>
 </div>
-
----
 
 ## Recursion as Induction
 
@@ -54,8 +57,6 @@ print(flatten([1, [2, [3, [4]], 5], [[6]]]))
 ```
 
 Recursion depth equals nesting depth here — fine for data structures, dangerous for chains of length $n$ ([Chapter 13](./13_complexity_and_cost_models.md), space).
-
----
 
 ## Recurrences and the Master Theorem
 
@@ -117,8 +118,6 @@ for n in (1_000, 10_000, 100_000):
 
 The ratio is a constant just below 1, as $\Theta(n \log n)$ predicts.
 
----
-
 ## Merge Sort and What It Teaches
 
 | | |
@@ -168,8 +167,6 @@ print(count_inversions([3, 1, 2, 5, 4])[1])
 
 This is the cross-check pattern used throughout Part IV: a brute force that is obviously correct, compared on many small random inputs.
 
----
-
 ## Quickselect: Expected Linear Time
 
 | | |
@@ -212,8 +209,6 @@ True
 ```
 
 The loop replaces tail recursion: since only one side is explored, recursion is unnecessary. This "recurse on one side → loop" transformation applies to binary search as well.
-
----
 
 ## Binary Search and Its Invariant
 
@@ -277,8 +272,6 @@ print(min_capacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days=5))
 
 $\Theta(n \log S)$ where $S$ is the sum — the predicate is $\Theta(n)$ and the search takes $\log_2 S$ steps. The required insight is only monotonicity: if capacity $c$ works, every $c' > c$ works.
 
----
-
 ## Backtracking: Search With Undo
 
 | | |
@@ -295,8 +288,8 @@ When a problem asks you to *search* — not to optimise over overlapping subprob
 
 <div class="svgfig">
 <svg viewBox="0 0 780 312" width="780" role="img" aria-label="The first 8-queens solution found by the search, with columns 0 4 7 5 2 6 1 3">
-<rect x="18" y="18" width="276" height="276" fill="none" stroke="#3b4350" stroke-width="2"/>
-<rect x="20" y="20" width="34" height="34" fill="#2d333b"/><rect x="54" y="20" width="34" height="34" fill="#1c2128"/><rect x="88" y="20" width="34" height="34" fill="#2d333b"/><rect x="122" y="20" width="34" height="34" fill="#1c2128"/><rect x="156" y="20" width="34" height="34" fill="#2d333b"/><rect x="190" y="20" width="34" height="34" fill="#1c2128"/><rect x="224" y="20" width="34" height="34" fill="#2d333b"/><rect x="258" y="20" width="34" height="34" fill="#1c2128"/><text x="37" y="38" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:#fde047">♛</text><rect x="20" y="54" width="34" height="34" fill="#1c2128"/><rect x="54" y="54" width="34" height="34" fill="#2d333b"/><rect x="88" y="54" width="34" height="34" fill="#1c2128"/><rect x="122" y="54" width="34" height="34" fill="#2d333b"/><rect x="156" y="54" width="34" height="34" fill="#1c2128"/><rect x="190" y="54" width="34" height="34" fill="#2d333b"/><rect x="224" y="54" width="34" height="34" fill="#1c2128"/><rect x="258" y="54" width="34" height="34" fill="#2d333b"/><text x="173" y="72" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:#fde047">♛</text><rect x="20" y="88" width="34" height="34" fill="#2d333b"/><rect x="54" y="88" width="34" height="34" fill="#1c2128"/><rect x="88" y="88" width="34" height="34" fill="#2d333b"/><rect x="122" y="88" width="34" height="34" fill="#1c2128"/><rect x="156" y="88" width="34" height="34" fill="#2d333b"/><rect x="190" y="88" width="34" height="34" fill="#1c2128"/><rect x="224" y="88" width="34" height="34" fill="#2d333b"/><rect x="258" y="88" width="34" height="34" fill="#1c2128"/><text x="275" y="106" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:#fde047">♛</text><rect x="20" y="122" width="34" height="34" fill="#1c2128"/><rect x="54" y="122" width="34" height="34" fill="#2d333b"/><rect x="88" y="122" width="34" height="34" fill="#1c2128"/><rect x="122" y="122" width="34" height="34" fill="#2d333b"/><rect x="156" y="122" width="34" height="34" fill="#1c2128"/><rect x="190" y="122" width="34" height="34" fill="#2d333b"/><rect x="224" y="122" width="34" height="34" fill="#1c2128"/><rect x="258" y="122" width="34" height="34" fill="#2d333b"/><text x="207" y="140" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:#fde047">♛</text><rect x="20" y="156" width="34" height="34" fill="#2d333b"/><rect x="54" y="156" width="34" height="34" fill="#1c2128"/><rect x="88" y="156" width="34" height="34" fill="#2d333b"/><rect x="122" y="156" width="34" height="34" fill="#1c2128"/><rect x="156" y="156" width="34" height="34" fill="#2d333b"/><rect x="190" y="156" width="34" height="34" fill="#1c2128"/><rect x="224" y="156" width="34" height="34" fill="#2d333b"/><rect x="258" y="156" width="34" height="34" fill="#1c2128"/><text x="105" y="174" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:#fde047">♛</text><rect x="20" y="190" width="34" height="34" fill="#1c2128"/><rect x="54" y="190" width="34" height="34" fill="#2d333b"/><rect x="88" y="190" width="34" height="34" fill="#1c2128"/><rect x="122" y="190" width="34" height="34" fill="#2d333b"/><rect x="156" y="190" width="34" height="34" fill="#1c2128"/><rect x="190" y="190" width="34" height="34" fill="#2d333b"/><rect x="224" y="190" width="34" height="34" fill="#1c2128"/><rect x="258" y="190" width="34" height="34" fill="#2d333b"/><text x="241" y="208" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:#fde047">♛</text><rect x="20" y="224" width="34" height="34" fill="#2d333b"/><rect x="54" y="224" width="34" height="34" fill="#1c2128"/><rect x="88" y="224" width="34" height="34" fill="#2d333b"/><rect x="122" y="224" width="34" height="34" fill="#1c2128"/><rect x="156" y="224" width="34" height="34" fill="#2d333b"/><rect x="190" y="224" width="34" height="34" fill="#1c2128"/><rect x="224" y="224" width="34" height="34" fill="#2d333b"/><rect x="258" y="224" width="34" height="34" fill="#1c2128"/><text x="71" y="242" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:#fde047">♛</text><rect x="20" y="258" width="34" height="34" fill="#1c2128"/><rect x="54" y="258" width="34" height="34" fill="#2d333b"/><rect x="88" y="258" width="34" height="34" fill="#1c2128"/><rect x="122" y="258" width="34" height="34" fill="#2d333b"/><rect x="156" y="258" width="34" height="34" fill="#1c2128"/><rect x="190" y="258" width="34" height="34" fill="#2d333b"/><rect x="224" y="258" width="34" height="34" fill="#1c2128"/><rect x="258" y="258" width="34" height="34" fill="#2d333b"/><text x="139" y="276" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:#fde047">♛</text>
+<rect x="18" y="18" width="276" height="276" fill="none" stroke="var(--rule-2)" stroke-width="2"/>
+<rect x="20" y="20" width="34" height="34" fill="var(--sunk)"/><rect x="54" y="20" width="34" height="34" fill="var(--sunk)"/><rect x="88" y="20" width="34" height="34" fill="var(--sunk)"/><rect x="122" y="20" width="34" height="34" fill="var(--sunk)"/><rect x="156" y="20" width="34" height="34" fill="var(--sunk)"/><rect x="190" y="20" width="34" height="34" fill="var(--sunk)"/><rect x="224" y="20" width="34" height="34" fill="var(--sunk)"/><rect x="258" y="20" width="34" height="34" fill="var(--sunk)"/><text x="37" y="38" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:var(--c4)"></text><rect x="20" y="54" width="34" height="34" fill="var(--sunk)"/><rect x="54" y="54" width="34" height="34" fill="var(--sunk)"/><rect x="88" y="54" width="34" height="34" fill="var(--sunk)"/><rect x="122" y="54" width="34" height="34" fill="var(--sunk)"/><rect x="156" y="54" width="34" height="34" fill="var(--sunk)"/><rect x="190" y="54" width="34" height="34" fill="var(--sunk)"/><rect x="224" y="54" width="34" height="34" fill="var(--sunk)"/><rect x="258" y="54" width="34" height="34" fill="var(--sunk)"/><text x="173" y="72" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:var(--c4)"></text><rect x="20" y="88" width="34" height="34" fill="var(--sunk)"/><rect x="54" y="88" width="34" height="34" fill="var(--sunk)"/><rect x="88" y="88" width="34" height="34" fill="var(--sunk)"/><rect x="122" y="88" width="34" height="34" fill="var(--sunk)"/><rect x="156" y="88" width="34" height="34" fill="var(--sunk)"/><rect x="190" y="88" width="34" height="34" fill="var(--sunk)"/><rect x="224" y="88" width="34" height="34" fill="var(--sunk)"/><rect x="258" y="88" width="34" height="34" fill="var(--sunk)"/><text x="275" y="106" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:var(--c4)"></text><rect x="20" y="122" width="34" height="34" fill="var(--sunk)"/><rect x="54" y="122" width="34" height="34" fill="var(--sunk)"/><rect x="88" y="122" width="34" height="34" fill="var(--sunk)"/><rect x="122" y="122" width="34" height="34" fill="var(--sunk)"/><rect x="156" y="122" width="34" height="34" fill="var(--sunk)"/><rect x="190" y="122" width="34" height="34" fill="var(--sunk)"/><rect x="224" y="122" width="34" height="34" fill="var(--sunk)"/><rect x="258" y="122" width="34" height="34" fill="var(--sunk)"/><text x="207" y="140" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:var(--c4)"></text><rect x="20" y="156" width="34" height="34" fill="var(--sunk)"/><rect x="54" y="156" width="34" height="34" fill="var(--sunk)"/><rect x="88" y="156" width="34" height="34" fill="var(--sunk)"/><rect x="122" y="156" width="34" height="34" fill="var(--sunk)"/><rect x="156" y="156" width="34" height="34" fill="var(--sunk)"/><rect x="190" y="156" width="34" height="34" fill="var(--sunk)"/><rect x="224" y="156" width="34" height="34" fill="var(--sunk)"/><rect x="258" y="156" width="34" height="34" fill="var(--sunk)"/><text x="105" y="174" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:var(--c4)"></text><rect x="20" y="190" width="34" height="34" fill="var(--sunk)"/><rect x="54" y="190" width="34" height="34" fill="var(--sunk)"/><rect x="88" y="190" width="34" height="34" fill="var(--sunk)"/><rect x="122" y="190" width="34" height="34" fill="var(--sunk)"/><rect x="156" y="190" width="34" height="34" fill="var(--sunk)"/><rect x="190" y="190" width="34" height="34" fill="var(--sunk)"/><rect x="224" y="190" width="34" height="34" fill="var(--sunk)"/><rect x="258" y="190" width="34" height="34" fill="var(--sunk)"/><text x="241" y="208" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:var(--c4)"></text><rect x="20" y="224" width="34" height="34" fill="var(--sunk)"/><rect x="54" y="224" width="34" height="34" fill="var(--sunk)"/><rect x="88" y="224" width="34" height="34" fill="var(--sunk)"/><rect x="122" y="224" width="34" height="34" fill="var(--sunk)"/><rect x="156" y="224" width="34" height="34" fill="var(--sunk)"/><rect x="190" y="224" width="34" height="34" fill="var(--sunk)"/><rect x="224" y="224" width="34" height="34" fill="var(--sunk)"/><rect x="258" y="224" width="34" height="34" fill="var(--sunk)"/><text x="71" y="242" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:var(--c4)"></text><rect x="20" y="258" width="34" height="34" fill="var(--sunk)"/><rect x="54" y="258" width="34" height="34" fill="var(--sunk)"/><rect x="88" y="258" width="34" height="34" fill="var(--sunk)"/><rect x="122" y="258" width="34" height="34" fill="var(--sunk)"/><rect x="156" y="258" width="34" height="34" fill="var(--sunk)"/><rect x="190" y="258" width="34" height="34" fill="var(--sunk)"/><rect x="224" y="258" width="34" height="34" fill="var(--sunk)"/><rect x="258" y="258" width="34" height="34" fill="var(--sunk)"/><text x="139" y="276" text-anchor="middle" dominant-baseline="middle" style="font-size:22px;fill:var(--c4)"></text>
 <text x="320" y="40" class="th">First solution found: cols = [0, 4, 7, 5, 2, 6, 1, 3]</text>
 <text x="320" y="78" class="t">The search visited 2,057 partial placements</text>
 <text x="320" y="104" class="t">to find all 92 solutions.</text>
@@ -345,7 +338,7 @@ print(len(sols), nodes, sols[0])
 
 Backtracking and DP are siblings. Both explore a tree of decisions; DP applies when different branches reach the *same* subproblem (so answers can be cached), backtracking when branches are distinct but most of them die early. Many real searches combine both: memoize what can be shared, prune what cannot succeed, and order choices so that good solutions are found first (the idea behind branch-and-bound and SAT solvers).
 
----
+<div class="lab" data-lab="queens"></div>
 
 ## From Recursion to an Explicit Stack
 
@@ -379,8 +372,6 @@ print(depth_iterative([1, [2, [3]]]), depth_recursive([1, [2, [3]]]), depth_iter
 
 What the stack must hold depends on what work remains after the recursive call returns. For pre-order work (process the node, then children) the node alone suffices, as above. For post-order work (combine children's results), push a marker — `(node, visited)` — and do the combination on the second pop. That is precisely how iterative DFS computes finishing times for topological sort.
 
----
-
 ## Key Takeaways
 
 - A recursive function is an inductive proof: cover the base cases, recurse only on strictly smaller inputs, and trust the recursive call when reasoning about the combination.
@@ -397,10 +388,6 @@ What the stack must hold depends on what work remains after the recursive call r
 |--------|--------------------|------|--------------------------------|
 | *Introduction to Algorithms*, 4th ed., ch. 2, 4, 9 | Cormen et al., 2022 | MIT Press | Merge sort, the master theorem and its proof, selection in linear time |
 | *Algorithm Design*, ch. 5 | Kleinberg, Tardos, 2005 | Pearson | Recurrences, counting inversions |
-| "Extra, Extra — Read All About It: Nearly All Binary Searches and Mergesorts are Broken" | Bloch, 2006 | research.google/blog | Overflow in `(lo + hi) / 2` (not an issue with Python ints) and why invariants matter |
-| "Time bounds for selection" | Blum, Floyd, Pratt, Rivest, Tarjan, 1973 | doi.org/10.1016/S0022-0000(73)80033-9 | Median-of-medians worst-case linear selection |
-| `bisect` docs; `Lib/bisect.py` | Python docs / CPython | docs.python.org/3/library/bisect.html | `bisect_left`/`right` semantics, `key=` (3.10) |
-
----
-
-**Next:** [Chapter 15 — Dynamic Programming I: Foundations](./15_dynamic_programming_foundations.md) — when subproblems overlap, solve each once.
+| "Extra, Extra — Read All About It: Nearly All Binary Searches and Mergesorts are Broken" | Bloch, 2006 | [research.google/blog](https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/) | Overflow in `(lo + hi) / 2` (not an issue with Python ints) and why invariants matter |
+| "Time bounds for selection" | Blum, Floyd, Pratt, Rivest, Tarjan, 1973 | [doi.org/10.1016/S0022-0000(73)80033-9](https://doi.org/10.1016/S0022-0000(73)80033-9) | Median-of-medians worst-case linear selection |
+| `bisect` docs; `Lib/bisect.py` | Python docs / CPython | [docs.python.org/3/library/bisect.html](https://docs.python.org/3/library/bisect.html) | `bisect_left`/`right` semantics, `key=` (3.10) |

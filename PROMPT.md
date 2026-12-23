@@ -2,8 +2,6 @@
 title: "Authoring Prompt — How This Book Is Written"
 ---
 
-[← Back to Table of Contents](./README.md)
-
 # Authoring Prompt
 
 > This file is the specification used to write every chapter of this book. It is checked in
@@ -223,27 +221,22 @@ Each chapter that touches one of these links back to its home rather than re-exp
 
 ```markdown
 ---
-title: "Chapter NN — Title In Title Case"
+title: "Plain title, five words or so"
+tease: "half a line for the contents on the home page"
+dek: "Two short sentences: what this chapter is about, in words anybody knows."
+ch: "@"                  # the character of the Character Set that prints the big number
+quiz:                    # three questions; those with c and o are run by tools/check_quiz.py
+  - { q: "What does this print?", c: "print(1)", o: "1", a: "Why it does." }
+  - { q: "A question about an idea?", a: "One or two sentences." }
+ten: "The chapter for a ten-year-old, with one picture from daily life."
+try: "Something to do away from the screen."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter NN — Title In Title Case
 
 > *"A one-line epigraph that states the chapter's central tension."*
 
 ## Overview
 
-Two or three sentences on what this chapter establishes and what it assumes. Then one
-`<div class="diagram">` giving the chapter's map.
-
----
-
 ## First Major Section
-
-...
-
----
 
 ## Key Takeaways
 
@@ -253,16 +246,13 @@ Two or three sentences on what this chapter establishes and what it assumes. The
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-
----
-
-**Next:** [Chapter NN+1 — Title](./NN+1_slug.md) — one clause on why it follows.
 ```
 
 Rules:
 
-- Front-matter has `title:` only. The layout default supplies everything else.
-- `---` rules separate major `##` sections, not `###` subsections.
+- The layout writes the title, the banner, the quiz, the child's summary, the links to the pages before and after and
+  the footer. Do not write them in the body: no `# ` heading, no "Back to" or "Next" line.
+- Everything new is in plain words: short sentences, no hype, no emoji.
 - Headings are specific: `### Why late binding bites in loops`, not `### More details`.
 - Keep `##`/`###` headings under ~60 characters; they feed the right-hand TOC.
 
@@ -298,11 +288,11 @@ the verified snippets. Some take a start state: `data-problem` (dptable), `data-
 | `hashtable`, `heap` | CPython dict indices + entries with the real probe sequence; heap sift | 19 |
 | `bits` | two's-complement identities; IEEE-754 fields | 20 |
 
-**Generated charts** — `tools/make_figures.py` writes SVGs to `assets/images/` from `bench/RESULTS.md`
-tables and exact computations; embed with `<div class="fig"><img src="assets/images/X.svg" alt="…"><div class="figcap">…</div></div>`.
-Never hand-edit a generated SVG and never type a plotted number by hand. Every `alt` states the data.
+**Generated charts** — `tools/make_figures.py` writes includes to `_includes/figs/` from `bench/RESULTS.md`
+tables and exact computations; embed with `<div class="fig"><div role="img" aria-label="…">{% include figs/X.svg %}</div><div class="figcap">…</div></div>`.
+Never hand-edit a generated SVG and never type a plotted number by hand. Every `aria-label` states the data. Colours are the theme's variables.
 
-**Genres** (all in `assets/css/style.css`):
+**Genres** (all in `assets/css/parts.css`):
 
 | Genre | Markup root | Use it for |
 |-------|-------------|-----------|
@@ -575,8 +565,7 @@ new material — an index into the book.
 
 ## 7. Per-chapter completion checklist
 
-- [ ] Front-matter `title:` matches the `# ` heading exactly
-- [ ] `[← Back to Table of Contents](./README.md)` is the first body line
+- [ ] Front matter has `title, tease, dek, ch, quiz, ten, try`
 - [ ] Epigraph present and specific
 - [ ] `## Overview` with a diagram
 - [ ] Notation and terminology match §3.1
@@ -591,10 +580,10 @@ new material — an index into the book.
 - [ ] §5 questions answered
 - [ ] `## Key Takeaways` are claims, not summaries
 - [ ] `## References` filled
-- [ ] `**Next:**` footer links to the correct next file
+- [ ] `python3 tools/check_quiz.py` passes
 - [ ] Internal links use `./NN_slug.md` and resolve
 - [ ] Appendices B/C/D updated for anything introduced
-- [ ] Listed in `_config.yml` `navigation:` and in `README.md`
+- [ ] Listed in `_data/nav.yml`; `python3 tools/build_data.py` run
 
 ---
 

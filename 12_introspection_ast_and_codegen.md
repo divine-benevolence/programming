@@ -1,10 +1,15 @@
 ---
-title: "Chapter 12 — Introspection, AST & Code Generation"
+title: "Programs that read programs"
+tease: "code is a tree you can climb"
+dek: "Python can hand you your own code as a tree. You can read it, change it, and run what you made."
+ch: "?"
+quiz:
+  - { q: "What does this print?", c: "import ast\nprint(ast.unparse(ast.parse('x = (1 + 2)   # three')))", o: "x = 1 + 2", a: "The tree knows neither comments nor brackets that change nothing." }
+  - { q: "What does this print?", c: "import math, sys\nsys.modules['math'].pi = 3\nfrom math import pi\nprint(pi)", o: "3", a: "There is one module object for the whole program, and import hands you that one." }
+  - { q: "Why must `eval` never see text from strangers?", a: "It runs any expression, and an expression can delete files. For plain data use `ast.literal_eval` or `json`." }
+ten: "A sentence has parts: who, does what, with what. If you draw them, you get a little tree. A program can be drawn like that as well. And because the tree is just a thing, another program can walk through it, swap a branch, and turn it back into a program."
+try: "Take “the dog bites the man” and swap two parts. All the words are the same and the story is different. That is what changing a tree does."
 ---
-
-[← Back to Table of Contents](./README.md)
-
-# Chapter 12 — Introspection, AST & Code Generation
 
 > *"Once code is data, every program is also a compiler. The question is whether it should be."*
 
@@ -26,8 +31,6 @@ The top rungs of the metaprogramming ladder ([Chapter 9](./09_decorators.md)) tr
   <div class="flow-node accent narrow">running frames<small>inspect · sys.monitoring · PEP 523</small></div>
 </div>
 </div>
-
----
 
 ## `inspect`: Reading Live Objects
 
@@ -90,8 +93,6 @@ training on cuda:0 with seed 0
 ```
 
 Frames are introspectable too (`inspect.currentframe()`, `inspect.stack()`), which is how loggers find the caller's file and line. Holding a frame keeps all its locals alive; delete frame references in a `finally`.
-
----
 
 ## The `ast` Module: Code as a Tree
 
@@ -174,15 +175,15 @@ nested = safe_div(safe_div(hits, total), 0)
 <div class="svgfig">
 <svg viewBox="0 0 820 230" width="820" role="img" aria-label="AST before and after the SafeDivision rewrite">
 <text x="190" y="22" text-anchor="middle" class="th">before: hits / total</text>
-<text x="620" y="22" text-anchor="middle" class="th" style="fill:#4ade80">after: safe_div(hits, total)</text>
-<rect x="110" y="40" width="160" height="34" rx="6" fill="#2a1622" stroke="#f9a8d4"/><text x="190" y="57" text-anchor="middle" class="tm">BinOp(op=Div)</text>
+<text x="620" y="22" text-anchor="middle" class="th" style="fill:var(--c3)">after: safe_div(hits, total)</text>
+<rect x="110" y="40" width="160" height="34" rx="6" fill="color-mix(in oklab,var(--c5) 15%,var(--surface))" stroke="var(--c5)"/><text x="190" y="57" text-anchor="middle" class="tm">BinOp(op=Div)</text>
 <rect x="30" y="140" width="150" height="34" rx="6" class="box"/><text x="105" y="157" text-anchor="middle" class="tm">Name 'hits'</text>
 <rect x="200" y="140" width="150" height="34" rx="6" class="box"/><text x="275" y="157" text-anchor="middle" class="tm">Name 'total'</text>
 <path d="M170 74 L110 140" class="ln"/><path d="M210 74 L270 140" class="ln"/>
 <text x="140" y="112" class="ts">left</text><text x="250" y="112" class="ts">right</text>
 <path d="M370 100 L440 100" class="ln hot" stroke-width="3"/><path d="M430 92 L444 100 L430 108" class="ln hot" stroke-width="3"/>
 <text x="405" y="88" text-anchor="middle" class="ts">visit_BinOp</text>
-<rect x="520" y="40" width="200" height="34" rx="6" fill="#12221a" stroke="#4ade80"/><text x="620" y="57" text-anchor="middle" class="tm">Call(func=Name 'safe_div')</text>
+<rect x="520" y="40" width="200" height="34" rx="6" fill="color-mix(in oklab,var(--c3) 15%,var(--surface))" stroke="var(--c3)"/><text x="620" y="57" text-anchor="middle" class="tm">Call(func=Name 'safe_div')</text>
 <rect x="460" y="140" width="150" height="34" rx="6" class="box"/><text x="535" y="157" text-anchor="middle" class="tm">Name 'hits'</text>
 <rect x="630" y="140" width="150" height="34" rx="6" class="box"/><text x="705" y="157" text-anchor="middle" class="tm">Name 'total'</text>
 <path d="M600 74 L540 140" class="ln"/><path d="M640 74 L700 140" class="ln"/>
@@ -209,7 +210,7 @@ except ValueError as e:
 rejected: ValueError
 ```
 
----
+<div class="lab" data-lab="astedit"></div>
 
 ## `compile`, `exec`, `eval`, and Their Namespaces
 
@@ -241,8 +242,6 @@ NameError: name 'helper2' is not defined
 `helper2` was defined into the *locals* dict, but `f2`'s body looks names up in *globals* — the class-body rule. Pass one dict.
 
 **Generating source vs building ASTs.** Generating strings (as `dataclasses` does, [Chapter 11](./11_metaclasses_and_class_creation.md)) is readable and easy to debug — you can print the source. Building ASTs avoids quoting and injection bugs. Either way, always pass a meaningful `filename` (`"<generated __init__ for Point>"`) so tracebacks are interpretable, and never interpolate untrusted strings into generated source.
-
----
 
 ## The Import System
 
@@ -305,8 +304,6 @@ def main():
     model = AutoModel.from_pretrained("...")   # transformers (and torch) load here
 ```
 
----
-
 ## Monkeypatching
 
 Replacing an attribute of a module or class at runtime is legal and occasionally necessary (tests, hotfixes for third-party bugs). The rule that decides whether it works is name resolution ([Chapter 3](./03_scope_closures_and_binding.md)): patch the name **where it is looked up**.
@@ -330,8 +327,6 @@ real time | patched
 ```
 
 `app.stamp` copied the reference at import (`from clock import now` binds `app.now`), so patching `clock.now` doesn't reach it; `app.stamp2` looks up `clock.now` at call time, so it does. That is why `unittest.mock.patch("app.now")` is right for the first style and `patch("clock.now")` for the second. Always undo patches (`mock.patch` as a context manager or decorator does) — a leaked patch makes test order matter.
-
----
 
 ## Observing and Replacing Execution
 
@@ -398,8 +393,6 @@ print(torch.allclose(f(torch.randn(8)), torch.ones(8)))
 True
 ```
 
----
-
 ## Choosing a Rung
 
 | Need | Lowest sufficient tool | Avoid |
@@ -412,8 +405,6 @@ True
 | **Swap a dependency in tests** | `unittest.mock.patch` where looked up | permanent monkeypatches |
 | **Observe execution** | `sys.monitoring` (3.12+) | `sys.settrace` |
 | **Compile Python to something faster** | `torch.compile` / Numba ([Chapter 22](./22_beyond_python.md)) | writing your own PEP 523 hook |
-
----
 
 ## Key Takeaways
 
@@ -429,16 +420,12 @@ True
 
 | Source | Author / Org, Year | Link | What this chapter takes from it |
 |--------|--------------------|------|--------------------------------|
-| PEP 362 — Function Signature Object | Hastings et al., 2012 | peps.python.org/pep-0362 | `Signature`, `bind` |
-| `ast` module docs; *Green Tree Snakes* | Python docs; Kluyver | docs.python.org/3/library/ast.html | Node types, `NodeTransformer`, `unparse`, `literal_eval` |
-| Language Reference §5 — The import system; PEP 302, PEP 451 | Python docs; Moore & Hylton 2002; Snow 2013 | docs.python.org/3/reference/import.html | Finders, loaders, specs, `sys.modules` ordering |
-| PEP 810 — Explicit lazy imports | Galindo Salgado, Méndez Bravo et al., 2025 | peps.python.org/pep-0810 | `lazy import` semantics and controls (3.15) |
-| What's New in Python 3.15 | Python docs, 2026 | docs.python.org/3.15/whatsnew/3.15.html | Lazy import restrictions and `-X lazy_imports` |
-| PEP 669 — Low Impact Monitoring for CPython | Shannon, 2022 | peps.python.org/pep-0669 | `sys.monitoring` events and tool IDs |
-| PEP 523 — Adding a frame evaluation API to CPython | Cannon, Brown, 2016 | peps.python.org/pep-0523 | The frame-evaluation hook |
-| TorchDynamo deep dive | PyTorch docs | pytorch.org/docs/stable/torch.compiler_dynamo_deepdive.html | Bytecode tracing, guards, graph breaks |
-| pytest — assertion rewriting | pytest docs | docs.pytest.org/en/stable/how-to/assert.html | Import-hook AST rewriting in practice |
-
----
-
-**Next:** [Chapter 13 — Complexity & Cost Models](./13_complexity_and_cost_models.md) — Part IV begins: from how code runs to how fast an algorithm can be.
+| PEP 362 — Function Signature Object | Hastings et al., 2012 | [peps.python.org/pep-0362](https://peps.python.org/pep-0362) | `Signature`, `bind` |
+| `ast` module docs; *Green Tree Snakes* | Python docs; Kluyver | [docs.python.org/3/library/ast.html](https://docs.python.org/3/library/ast.html) | Node types, `NodeTransformer`, `unparse`, `literal_eval` |
+| Language Reference §5 — The import system; PEP 302, PEP 451 | Python docs; Moore & Hylton 2002; Snow 2013 | [docs.python.org/3/reference/import.html](https://docs.python.org/3/reference/import.html) | Finders, loaders, specs, `sys.modules` ordering |
+| PEP 810 — Explicit lazy imports | Galindo Salgado, Méndez Bravo et al., 2025 | [peps.python.org/pep-0810](https://peps.python.org/pep-0810) | `lazy import` semantics and controls (3.15) |
+| What's New in Python 3.15 | Python docs, 2026 | [docs.python.org/3.15/whatsnew/3.15.html](https://docs.python.org/3.15/whatsnew/3.15.html) | Lazy import restrictions and `-X lazy_imports` |
+| PEP 669 — Low Impact Monitoring for CPython | Shannon, 2022 | [peps.python.org/pep-0669](https://peps.python.org/pep-0669) | `sys.monitoring` events and tool IDs |
+| PEP 523 — Adding a frame evaluation API to CPython | Cannon, Brown, 2016 | [peps.python.org/pep-0523](https://peps.python.org/pep-0523) | The frame-evaluation hook |
+| TorchDynamo deep dive | PyTorch docs | [pytorch.org/docs/stable/torch.compiler_dynamo_deepdive.html](https://pytorch.org/docs/stable/torch.compiler_dynamo_deepdive.html) | Bytecode tracing, guards, graph breaks |
+| pytest — assertion rewriting | pytest docs | [docs.pytest.org/en/stable/how-to/assert.html](https://docs.pytest.org/en/stable/how-to/assert.html) | Import-hook AST rewriting in practice |
