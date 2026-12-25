@@ -111,7 +111,7 @@ b'payload'
 BufferError: Existing exports of data: object cannot be re-sized
 ```
 
-`array.array` (typed, contiguous, ~8× smaller than a list of floats — [Chapter 13](./13_complexity_and_cost_models.md)) plus `memoryview` is the stdlib's answer when NumPy is unavailable; when it is available, NumPy and PyTorch interoperate through this protocol on CPU and through DLPack across devices.
+`array.array` (typed, contiguous, ~4× smaller than a list of floats — [Chapter 13](./13_complexity_and_cost_models.md)) plus `memoryview` is the stdlib's answer when NumPy is unavailable; when it is available, NumPy and PyTorch interoperate through this protocol on CPU and through DLPack across devices.
 
 ## Writing Extensions
 
