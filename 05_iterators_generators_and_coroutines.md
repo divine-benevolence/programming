@@ -475,7 +475,7 @@ The driver is the **event loop** (`Lib/asyncio/base_events.py`). Stripped to its
 
 A complete toy event loop using plain generators makes the mechanism concrete:
 
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>A 30-line round-robin event loop driving generator "tasks" (30 lines)</summary>
 
 ```python

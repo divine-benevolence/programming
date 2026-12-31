@@ -47,7 +47,7 @@ try: "Ask someone at home for the scissors. Notice the order in which they look.
 
 The order in the diagram is the most important table in Part III. A pure-Python reference implementation, faithful to the C version:
 
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>Reference implementation — generic attribute lookup in pure Python (33 lines)</summary>
 
 ```python
@@ -194,7 +194,7 @@ Numerical check on the diamond `class D(B, C)`, `class B(A)`, `class C(A)`:
 
 So $L[D] = [D, B, C, A, \text{object}]$ — `A` comes after **both** of its subclasses, which a depth-first search would violate.
 
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>C3 linearization implemented and checked against <code>__mro__</code> (34 lines)</summary>
 
 ```python

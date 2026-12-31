@@ -75,6 +75,7 @@ for f in site.rglob("*.html"):
     body = re.sub(r"<(pre|code|script|style)\b[^>]*>.*?</\1>", "", re.sub(r'<div class="ban".*?</div>', "", raw, flags=re.S), flags=re.S)
     for bad in ("{{ ", "{%", "markdown=\"1\""):
         if bad in body: err(f"{f.name}: unrendered {bad}")
+    if re.search(r"^\s*(<p>)?```\w", body, re.M): err(f"{f.name}: a code block did not render (a code-fold needs markdown=\"1\")")
     if re.search(r"<p>\s*\|", body): err(f"{f.name}: a table did not render")
 def find(path):
     path = path[len(base):].lstrip("/") if path.startswith(base) else None

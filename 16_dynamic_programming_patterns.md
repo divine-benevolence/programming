@@ -383,7 +383,7 @@ The most probable hidden-state sequence of an HMM — the decoding step of class
 
 Working in log space turns products of small probabilities (which underflow after a few hundred steps) into sums — the standard numerical move in every sequence DP.
 
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>Viterbi in log space, checked against exhaustive search (34 lines)</summary>
 
 ```python

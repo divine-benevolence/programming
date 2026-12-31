@@ -311,7 +311,7 @@ The fix is a combined `class MetaAB(MetaA, MetaB)` — feasible only if both met
 
 `dataclasses` is a class decorator (rung 1 of the ladder) that performs **code generation** (rung 5). It builds the source of `__init__` as a string, compiles it with `exec` in a namespace containing the defaults and field types, and attaches the resulting function. A miniature version shows the whole technique:
 
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>A 28-line <code>dataclass</code> clone: generate source, <code>exec</code>, attach (28 lines)</summary>
 
 ```python

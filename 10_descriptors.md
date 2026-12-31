@@ -121,7 +121,7 @@ True False
 
 These are the reference implementations from the Descriptor HowTo, condensed:
 
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>Pure-Python <code>StaticMethod</code>, <code>ClassMethod</code>, <code>Property</code> (42 lines)</summary>
 
 ```python
@@ -270,7 +270,7 @@ The member descriptor's `__get__`/`__set__` read and write a pointer at a fixed 
 
 The motivating problem: ten classes, forty fields, each needing a type check and range check on assignment. Forty properties is copy-paste; one descriptor class is the abstraction.
 
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>A typed, validated field descriptor with defaults and introspection (49 lines)</summary>
 
 ```python

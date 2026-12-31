@@ -142,7 +142,7 @@ ValueError: cycle detected
 
 Reverse-mode automatic differentiation computes $\partial L / \partial x$ for every node $x$ of a computation graph. By the chain rule, a node's gradient is the sum over its consumers $c$ of $\frac{\partial L}{\partial c} \cdot \frac{\partial c}{\partial x}$ — so every consumer's gradient must be complete before the node's is computed. That is exactly the topological order of the **reversed** graph. PyTorch's autograd engine walks the graph from the loss with a dependency count per node — Kahn's algorithm, run backwards — and `loss.backward()` is that traversal.
 
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>A scalar autograd engine whose <code>backward()</code> is a reverse topological sort (44 lines)</summary>
 
 ```python

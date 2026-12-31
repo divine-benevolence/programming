@@ -311,7 +311,7 @@ Never hand-edit a generated SVG and never type a plotted number by hand. Every `
 | Field guide | `.fieldguide` > `.species.c-*` > `.sp-name .sp-latin .sp-shape(svg) .sp-marks` | recognising problem shapes |
 | Bit layout | `.bitfield` > `.bf-seg.sign/.exponent/.mantissa/…`; `.bitfield-label` | integer and float layouts |
 | Classic | `.diagram`, `.flow`, `.flow-h`, `.diagram-grid`, `.layer-stack`, `.cycle`, `.compare`, `.timeline` | simple boxes-and-arrows — legible, but not the default |
-| Collapsible code | `<details class="code-fold">` — §4.4 | listings over 25 lines |
+| Collapsible code | `<details class="code-fold" markdown="1">` — §4.4 | listings over 25 lines |
 
 `tools/check_site.py` fails on any class not defined in the stylesheet, any unknown lab, any unresolved
 link or image, and any blank line inside an HTML block. Blank lines inside HTML blocks break kramdown;
@@ -340,7 +340,7 @@ block (`# → ...`) or in a separate `text` fence directly beneath.
 - **> 25 lines** → collapsible pane:
 
 ````markdown
-<details class="code-fold">
+<details class="code-fold" markdown="1">
 <summary>Full implementation — a typed-field descriptor framework (48 lines)</summary>
 
 ```python
@@ -350,9 +350,9 @@ block (`# → ...`) or in a separate `text` fence directly beneath.
 </details>
 ````
 
-The `<summary>` says **what it is and how long it is**. Blank lines around the inner fence are
-required. Bytecode listings from `dis` always state the interpreter version, because they change
-every release.
+The `<summary>` says **what it is and how long it is**. Blank lines around the inner fence and
+`markdown="1"` are required: without them the code is published as plain text. Bytecode listings
+from `dis` always state the interpreter version, because they change every release.
 
 **Snippet runner contract.** `tools/check_snippets.py` executes every ` ```python ` block of a
 chapter, in order, in **one shared namespace per chapter** (like a notebook), so later blocks may
